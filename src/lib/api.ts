@@ -38,7 +38,12 @@ export async function api<T = unknown>(
   })
   const data = await res.json().catch(() => null)
   if (res.status === 401 && !path.startsWith('/api/app/login/') && !path.startsWith('/api/app/me/')) window.dispatchEvent(new Event(SESSION_EXPIRED))
-  if (!res.ok) throw new ApiError(data?.error ?? `Something went wrong (${res.status}).`, res.status)
+  if (!res.ok) {
+    const e = data?.error
+    // the message is always plain text, whatever shape an error came back in
+    const text = typeof e === 'string' ? e : typeof e?.message === 'string' ? e.message : typeof data?.detail === 'string' ? data.detail : ''
+    throw new ApiError(text || `Something went wrong (${res.status}).`, res.status)
+  }
   return data as T
 }
 

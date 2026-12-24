@@ -26,6 +26,10 @@
     {
       "source": "/app/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/((?!app(?:/|$)|assets/).*)",
+      "destination": "https://demo-hrms.encryptedbar.com/$1"
     }
   ]
 }
