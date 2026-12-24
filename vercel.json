@@ -1,8 +1,27 @@
 {
-  "redirects": [{ "source": "/", "destination": "/app/", "permanent": false }],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/app/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/app/assets/:path*", "destination": "/assets/:path*" },
-    { "source": "/app/favicon.svg", "destination": "/favicon.svg" },
-    { "source": "/app/:path*", "destination": "/index.html" }
+    {
+      "source": "/app/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/app/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/index.html"
+    }
   ]
 }
