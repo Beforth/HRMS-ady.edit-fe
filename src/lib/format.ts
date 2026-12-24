@@ -1,0 +1,11 @@
+/** The classic pages show dates as dd/mm/yyyy (DATE_FORMAT d/m/Y) and times as "Dec 18, 2026" / "03:54 PM". */
+export const fmtDate = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '')
+
+export const fmtDay = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : ''
+
+export const fmtTime = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : ''
+
+export const fmtDayTime = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''

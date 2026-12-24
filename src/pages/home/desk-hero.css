@@ -1,0 +1,71 @@
+
+    .desk-hero {
+        --desk-ink: #3a2e1a;
+        --desk-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+        position: relative; overflow: hidden; border-radius: 1rem;
+        background: linear-gradient(180deg, #ecd9b8, #e2c9a0);
+        border: 1px solid #cfb284; box-shadow: var(--shadow-sm, 0 1px 2px rgba(0,0,0,.05));
+        display: grid; grid-template-columns: 72px minmax(0, 1fr) 172px; gap: 16px; align-items: center;
+        padding: 18px 18px; color: var(--desk-ink); font-family: var(--desk-hand);
+    }
+    .desk-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(95deg, rgba(120,80,30,.05) 0 2px, transparent 2px 9px); }
+    .desk-hero > * { position: relative; }
+    .desk-side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; align-self: stretch; padding: 4px 0 0; }
+    .desk-cal { width: 70px; background: #fff; border-radius: 7px; box-shadow: 0 8px 12px -4px rgba(60,40,10,.4); text-align: center; overflow: hidden; font-family: 'Outfit', sans-serif; transform: rotate(-3deg); transform-origin: top center; animation: desk-tear .7s cubic-bezier(.2,.9,.3,1.2) both; }
+    .desk-cal__m { background: #d4262c; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .14em; padding: 4px 0; text-transform: uppercase; }
+    .desk-cal__d { font-size: 34px; font-weight: 800; line-height: 1.1; color: #222; }
+    .desk-cal__w { font-size: 9px; font-weight: 600; color: #777; padding-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; }
+    .desk-mug { width: 58px; }
+    .desk-steam { transform-origin: center bottom; animation: desk-steam 2.6s ease-in-out infinite; }
+    .desk-note { position: relative; display: block; padding: 14px 16px 12px; border-radius: 3px 3px 6px 3px; box-shadow: 0 1px 1px rgba(60,40,10,.25), 0 10px 16px -4px rgba(60,40,10,.3); color: inherit; text-decoration: none; transition: transform .25s, box-shadow .25s; animation: desk-drop .55s cubic-bezier(.2,.9,.3,1.1) both; }
+    .desk-note::after { content: ""; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,.09) 50%); border-radius: 0 0 6px 0; }
+    .desk-p { background: #ffb8d4; transform: rotate(1.4deg); animation-delay: .35s; } .desk-y { background: #ffe36e; transform: rotate(-1.2deg); animation-delay: .05s; } .desk-g { background: #b9efb2; transform: rotate(1.8deg); animation-delay: .15s; } .desk-b { background: #a9d8ff; transform: rotate(-1.2deg); animation-delay: .25s; }
+    .desk-link:hover, .desk-link:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.03); box-shadow: 0 2px 2px rgba(60,40,10,.25), 0 16px 24px -6px rgba(60,40,10,.38); outline: none; z-index: 3; }
+    .desk-link:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .desk-pin { position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a9a, #c81e1e 70%); box-shadow: 0 3px 3px rgba(0,0,0,.35); }
+    .desk-tape { position: absolute; top: -9px; left: 50%; width: 58px; height: 18px; margin-left: -29px; background: rgba(255,255,255,.6); border-left: 2px dotted rgba(0,0,0,.12); border-right: 2px dotted rgba(0,0,0,.12); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .desk-greet { margin: 2px 0 0; font-size: 32px; line-height: 1; font-weight: 700; animation: desk-write 1s ease-out .2s both; }
+    .desk-sub { margin: 6px 0 0; font-size: 21px; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .desk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .desk-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; background: var(--desk-ink); color: #fff; border: 1px solid var(--desk-ink); text-decoration: none; }
+    .desk-btn:hover { background: #000; } .desk-btn--o { background: rgba(255,255,255,.6); color: var(--desk-ink); border-color: rgba(0,0,0,.2); } .desk-btn--o:hover { background: #fff; }
+    .desk-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .desk-col { display: flex; flex-direction: column; gap: 14px; }
+    .desk-mini { display: block; font-size: 16px; line-height: 1; opacity: .7; }
+    .desk-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .desk-circ { flex: none; display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 6px; border: 3.5px solid #d4262c; border-radius: 50%; color: #d4262c; font-size: 32px; font-weight: 700; line-height: 1; transform: rotate(-6deg); }
+    .desk-circ--ok { border-color: #15803d; color: #15803d; } .desk-circ svg { width: 22px; height: 22px; stroke-width: 3; }
+    .desk-txt { font-size: 20px; line-height: 1.05; } .desk-txt em { font-style: normal; font-size: 17px; opacity: .75; }
+    .desk-hrs { display: block; margin-top: 2px; font-size: 32px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .desk-quote { display: block; margin-top: 4px; font-size: 19px; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    /* Rotating quote lines: fade out, swap, fade in. Reserve the height so the notes never jump. */
+    .desk-hero [data-rotate] { transition: opacity .35s ease; } .desk-hero [data-rotate].is-out { opacity: 0; }
+    .desk-sub[data-rotate] { min-height: 2.2em; } .desk-quote { min-height: 3.3em; }
+    .desk-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+    .desk-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: desk-fall 3.6s linear infinite; }
+    @keyframes desk-drop { from { opacity: 0; translate: 0 -14px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes desk-tear { from { transform: rotate(-14deg) translateY(-8px); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
+    @keyframes desk-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes desk-steam { 0%, 100% { opacity: .2; transform: translateY(2px); } 50% { opacity: .75; transform: translateY(-4px); } }
+    @keyframes desk-fall { to { transform: translateY(300px) rotate(720deg); } }
+    /* Full-width variant: more room, so the notes sit in a row and the type grows. */
+    @container (min-width: 1152px) {
+        .desk-hero--wide { grid-template-columns: 96px minmax(0, 1.25fr) minmax(0, 2fr); gap: 28px; padding: 18px 30px; }
+        .desk-hero--wide .desk-col { flex-direction: row; gap: 18px; align-items: stretch; }
+        .desk-hero--wide .desk-col > * { flex: 1 1 0; min-width: 0; }
+        .desk-hero--wide .desk-greet { font-size: 42px; } .desk-hero--wide .desk-sub { font-size: 24px; }
+        .desk-hero--wide .desk-cal { width: 84px; } .desk-hero--wide .desk-cal__d { font-size: 42px; } .desk-hero--wide .desk-mug { width: 70px; }
+        .desk-hero--wide .desk-circ { min-width: 56px; height: 56px; font-size: 38px; } .desk-hero--wide .desk-hrs { font-size: 40px; }
+        .desk-hero--wide .desk-txt { font-size: 23px; } .desk-hero--wide .desk-quote { font-size: 22px; -webkit-line-clamp: 5; } .desk-hero--wide .desk-mini { font-size: 18px; }
+        .desk-hero--wide .desk-note { padding: 18px 18px 14px; }
+        .desk-hero--wide .desk-quote { min-height: 5.5em; }
+    }
+    /* Tablet / phone: calendar and mug go, notes stack, nothing is clipped. */
+    @container (max-width: 1151px) {
+        .desk-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 14px; }
+        .desk-side { display: none; }
+        .desk-col { flex-direction: row; } .desk-col > * { flex: 1 1 0; min-width: 0; }
+        .desk-greet { font-size: 32px; }
+    }
+    @media (max-width: 480px) { .desk-greet { font-size: 28px; } .desk-sub { font-size: 19px; } .desk-col { flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { .desk-hero *, .desk-hero { animation: none !important; transition: none !important; } }

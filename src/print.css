@@ -1,0 +1,33 @@
+/* Printing / Save as PDF. Same page as the classic site's reports: no menus, a header (organisation, title, period, filters, time),
+   "Prepared by / Approved by" lines, then a plain black-and-white table that repeats its header row on every sheet. */
+.rp-head, .rp-sign { display: none; }
+
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .app-frame { background: none !important; display: block !important; height: auto !important; overflow: visible !important; }
+  .app-frame > aside, .app-topbar, .print-hide { display: none !important; }
+  .app-frame > div { display: block !important; }
+  .app-content { background: none !important; overflow: visible !important; padding: 0 !important; height: auto !important; }
+  .app-content > div { max-width: none !important; }
+  [data-radix-popper-content-wrapper], [role="region"][aria-label*="otification"] { display: none !important; }
+
+  .rp-head { display: block; margin-bottom: 10px; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  .rp-head__org { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #444; }
+  .rp-head__title { font-size: 20px; font-weight: 700; margin: 2px 0; color: #111; }
+  .rp-head__meta { font-size: 11px; color: #444; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .rp-sign { display: flex; gap: 48px; margin: 24px 0 14px; }
+  .rp-sign > div { flex: 1; border-top: 1px solid #111; padding-top: 4px; font-size: 11px; color: #444; }
+
+  [data-sticky-head] th { position: static !important; }
+  .rp-card { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: #fff !important; }
+  .rp-card > div, .rp-card .overflow-x-auto { overflow: visible !important; opacity: 1 !important; }
+  .rp-table { font-size: 10.5px; width: 100%; }
+  .rp-table th, .rp-table td { position: static !important; padding: 4px 8px !important; background: #fff !important; color: #111 !important; }
+  .rp-table tbody tr { break-inside: avoid; border-bottom: 1px solid #ddd; }
+  .rp-table thead { display: table-header-group; }
+  .rp-table tfoot { display: table-footer-group; }
+  .rp-table thead th { border-bottom: 1.5px solid #111; text-transform: none; letter-spacing: 0; font-size: 10.5px; font-weight: 700; }
+  .rp-table tfoot td { border-top: 1.5px solid #111; font-weight: 700; }
+  .rp-table [aria-hidden="true"] { display: none; }
+  .rp-table [class*="rounded-full"] { border: 0 !important; background: none !important; padding: 0 !important; color: #111 !important; font-weight: 400; }
+}

@@ -1,0 +1,19 @@
+/* Sign-in page only: a soft two-tone backdrop, slow drifting light, a gentle float, a shake on a wrong password. All of it stops for people who ask for less motion. */
+.login-bg {
+  background-color: var(--muted);
+  background-image:
+    radial-gradient(circle at 12% 18%, color-mix(in oklab, var(--primary) 16%, transparent) 0, transparent 38%),
+    radial-gradient(circle at 88% 82%, color-mix(in oklab, var(--info) 16%, transparent) 0, transparent 40%);
+}
+.login-orb { animation: login-drift 18s ease-in-out infinite alternate; }
+.login-orb-b { animation-duration: 24s; animation-direction: alternate-reverse; }
+.login-bob { animation: login-bob 7s ease-in-out infinite; }
+.login-shake { animation: login-shake .45s cubic-bezier(.36,.07,.19,.97) both; }
+.login-fade { animation: login-fade .45s ease both; }
+.login-rise { animation: login-rise .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes login-drift { to { transform: translate(40px, 30px) scale(1.12); } }
+@keyframes login-bob { 50% { transform: translateY(-8px); } }
+@keyframes login-fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes login-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@keyframes login-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .login-orb, .login-bob, .login-shake, .login-fade, .login-rise { animation: none; } }
