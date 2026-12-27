@@ -13,7 +13,7 @@ import {
  * `any` = the user needs at least one of these permission codes (superusers always pass).
  * `superOnly` = superusers only. `forms` = superuser or someone assigned to a form.
  * No `any`/`superOnly`/`forms` = everyone.
- * `href` is the classic Django page; once a page is rebuilt in React, change it to its `/app/...` path.
+ * `href` is the classic Django page; once a page is rebuilt in React, change it to its `/...` path.
  * The classic sidebar also showed some links to admin/HR *role types* whose pages then refused them;
  * here only real permissions decide, which is what the server enforces anyway.
  */
@@ -69,69 +69,69 @@ export const NAV: NavGroup[] = [
     key: 'employees',
     label: 'Employees',
     items: [
-      { label: 'All Employees', href: '/app/employees', any: [...PERM.employees] },
-      { label: 'Departments', href: '/app/departments', any: [...PERM.departments] },
-      { label: 'Designations', href: '/app/designations', any: [...PERM.designations] },
-      { label: 'People Mapping', href: '/app/people-mapping', any: [...PERM.peopleMapping] },
-      { label: 'Assets', href: '/app/assets', any: ['asset.view'] },
+      { label: 'All Employees', href: '/employees', any: [...PERM.employees] },
+      { label: 'Departments', href: '/departments', any: [...PERM.departments] },
+      { label: 'Designations', href: '/designations', any: [...PERM.designations] },
+      { label: 'People Mapping', href: '/people-mapping', any: [...PERM.peopleMapping] },
+      { label: 'Assets', href: '/assets', any: ['asset.view'] },
     ],
   },
   {
     key: 'lifecycle',
     label: 'Joining & Leaving',
     items: [
-      { label: 'Onboarding Submissions', href: '/app/onboarding/submissions', any: [...PERM.onboarding] },
+      { label: 'Onboarding Submissions', href: '/onboarding/submissions', any: [...PERM.onboarding] },
       {
         label: 'Onboarding Policies',
-        href: '/app/onboarding/policies',
+        href: '/onboarding/policies',
         any: [...PERM.policies],
       },
-      { label: 'Job Openings', href: '/app/recruitment/openings', any: [...PERM.recruitment] },
-      { label: 'Applicants', href: '/app/recruitment/applicants', any: [...PERM.recruitment] },
-      { label: 'My Resignations', href: '/app/resignations', any: [...PERM.resignations] },
-      { label: 'Submit Resignation', href: '/app/resignations/submit', any: [...PERM.resignationSubmit] },
+      { label: 'Job Openings', href: '/recruitment/openings', any: [...PERM.recruitment] },
+      { label: 'Applicants', href: '/recruitment/applicants', any: [...PERM.recruitment] },
+      { label: 'My Resignations', href: '/resignations', any: [...PERM.resignations] },
+      { label: 'Submit Resignation', href: '/resignations/submit', any: [...PERM.resignationSubmit] },
     ],
   },
   {
     key: 'time',
     label: 'Attendance & Leave',
     items: [
-      { label: 'Check In/Out', href: '/app/attendance/check-in-out', any: [...PERM.checkInOut] },
-      { label: 'Attendance Records', href: '/app/attendance/records', any: [...PERM.attendanceRecords] },
-      { label: 'Web Portal Records', href: '/app/attendance/web-records', any: [...PERM.attendanceRecords] },
-      { label: 'Bulk Mark Attendance', href: '/app/attendance/bulk-mark', any: [...PERM.attendanceAll] },
-      { label: 'Attendance Summary', href: '/app/attendance/summary', any: [...PERM.attendanceAll] },
-      { label: 'Leave Dashboard', href: '/app/leave/dashboard', any: [...PERM.leaveDashboard] },
-      { label: 'Leave Requests', href: '/app/leave', any: [...PERM.leaveList] },
-      { label: 'Apply for Leave', href: '/app/leave/apply', any: [...PERM.leaveApply] },
-      { label: 'Leaves & Balances', href: '/app/leave/balances', any: [...PERM.leaveBalances] },
-      { label: 'Holiday Years', href: '/app/holidays/years', any: [...PERM.holidays] },
-      { label: 'Weekly Offs', href: '/app/holidays/weekly-offs', any: [...PERM.holidays] },
-      { label: 'Holiday List', href: '/app/holidays', any: [...PERM.holidays] },
+      { label: 'Check In/Out', href: '/attendance/check-in-out', any: [...PERM.checkInOut] },
+      { label: 'Attendance Records', href: '/attendance/records', any: [...PERM.attendanceRecords] },
+      { label: 'Web Portal Records', href: '/attendance/web-records', any: [...PERM.attendanceRecords] },
+      { label: 'Bulk Mark Attendance', href: '/attendance/bulk-mark', any: [...PERM.attendanceAll] },
+      { label: 'Attendance Summary', href: '/attendance/summary', any: [...PERM.attendanceAll] },
+      { label: 'Leave Dashboard', href: '/leave/dashboard', any: [...PERM.leaveDashboard] },
+      { label: 'Leave Requests', href: '/leave', any: [...PERM.leaveList] },
+      { label: 'Apply for Leave', href: '/leave/apply', any: [...PERM.leaveApply] },
+      { label: 'Leaves & Balances', href: '/leave/balances', any: [...PERM.leaveBalances] },
+      { label: 'Holiday Years', href: '/holidays/years', any: [...PERM.holidays] },
+      { label: 'Weekly Offs', href: '/holidays/weekly-offs', any: [...PERM.holidays] },
+      { label: 'Holiday List', href: '/holidays', any: [...PERM.holidays] },
     ],
   },
   {
     key: 'work',
     label: 'Work & Approvals',
     items: [
-      { label: 'Log DSR', href: '/app/dsr/log', any: [...PERM.dsrLog] },
-      { label: 'View DSR History', href: '/app/dsr/history', any: [...PERM.dsrHistory] },
-      { label: 'DSR Submission Tracker', href: '/app/dsr/tracker', any: [...PERM.dsrTracker] },
-      { label: 'Forms', href: '/app/forms', forms: true },
-      { label: 'Workflows', href: '/app/workflows', superOnly: true },
+      { label: 'Log DSR', href: '/dsr/log', any: [...PERM.dsrLog] },
+      { label: 'View DSR History', href: '/dsr/history', any: [...PERM.dsrHistory] },
+      { label: 'DSR Submission Tracker', href: '/dsr/tracker', any: [...PERM.dsrTracker] },
+      { label: 'Forms', href: '/forms', forms: true },
+      { label: 'Workflows', href: '/workflows', superOnly: true },
       {
         label: 'Approval Template Builder',
-        href: '/app/approvals/templates',
+        href: '/approvals/templates',
         any: ['workflow.approval_template_builder', 'workflow.approval_template_edit'],
       },
       {
         label: 'Approval Template Mapping',
-        href: '/app/approvals/mapping',
+        href: '/approvals/mapping',
         any: ['workflow.approval_template_builder', 'workflow.approval_template_edit'],
       },
       {
         label: 'Mapped Approval Routes',
-        href: '/app/approvals/mapped',
+        href: '/approvals/mapped',
         any: ['workflow.approval_template_builder', 'workflow.approval_template_edit'],
       },
     ],
@@ -140,18 +140,18 @@ export const NAV: NavGroup[] = [
     key: 'admin',
     label: 'Admin',
     items: [
-      { label: 'Settings', href: '/app/settings', any: ['settings.view', ...PERM.geofence, ...PERM.wifi, 'settings.manage_templates', 'settings.manage_email', 'leave.settings'] },
-      { label: 'Geofencing', href: '/app/settings/geofence', any: [...PERM.geofence] },
-      { label: 'WiFi Access', href: '/app/settings/wifi', any: [...PERM.wifi] },
-      { label: 'Intranet App', href: '/app/intranet-apps', any: [...PERM.intranet] },
-      { label: 'Servers', href: '/app/servers', any: [...PERM.servers] },
-      { label: 'Role Definitions', href: '/app/rbac/roles', superOnly: true },
-      { label: 'User Roles', href: '/app/rbac/users', superOnly: true },
-      { label: 'Permissions', href: '/app/rbac/permissions', superOnly: true },
-      { label: 'Pending Requests', href: '/app/rbac/pending', any: ['rbac.approve_assignments'] },
-      { label: 'Numbering Series', href: '/app/numbering-series', superOnly: true },
-      { label: 'Audit Logs', href: '/app/logs/audit', superOnly: true },
-      { label: 'Attendance Logs', href: '/app/logs/machine', superOnly: true },
+      { label: 'Settings', href: '/settings', any: ['settings.view', ...PERM.geofence, ...PERM.wifi, 'settings.manage_templates', 'settings.manage_email', 'leave.settings'] },
+      { label: 'Geofencing', href: '/settings/geofence', any: [...PERM.geofence] },
+      { label: 'WiFi Access', href: '/settings/wifi', any: [...PERM.wifi] },
+      { label: 'Intranet App', href: '/intranet-apps', any: [...PERM.intranet] },
+      { label: 'Servers', href: '/servers', any: [...PERM.servers] },
+      { label: 'Role Definitions', href: '/rbac/roles', superOnly: true },
+      { label: 'User Roles', href: '/rbac/users', superOnly: true },
+      { label: 'Permissions', href: '/rbac/permissions', superOnly: true },
+      { label: 'Pending Requests', href: '/rbac/pending', any: ['rbac.approve_assignments'] },
+      { label: 'Numbering Series', href: '/numbering-series', superOnly: true },
+      { label: 'Audit Logs', href: '/logs/audit', superOnly: true },
+      { label: 'Attendance Logs', href: '/logs/machine', superOnly: true },
     ],
   },
 ]
@@ -159,10 +159,10 @@ export const NAV: NavGroup[] = [
 /** Single links that sit outside a group (Reports and Support & Tickets). */
 export const REPORTS: NavLeaf = {
   label: 'Reports',
-  href: '/app/reports',
+  href: '/reports',
   any: [...PERM.reports],
 }
-export const SUPPORT: NavLeaf = { label: 'Support & Tickets', href: '/app/tickets' }
+export const SUPPORT: NavLeaf = { label: 'Support & Tickets', href: '/tickets' }
 
 export function canSee(item: NavLeaf, user: Me): boolean {
   if (item.superOnly) return user.is_superuser
@@ -173,26 +173,26 @@ export function canSee(item: NavLeaf, user: Me): boolean {
 
 /** Groups with only the links this user may see; groups left empty are dropped. */
 export function visibleGroups(user: Me): NavGroup[] {
-  // Only pages already rebuilt in React (`/app/...`) are listed, so nothing in this app leads to the old site.
-  return NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.href.startsWith('/app/') && canSee(i, user)) })).filter((g) => g.items.length)
+  // Only pages already rebuilt in React (`/...`) are listed, so nothing in this app leads to the old site.
+  return NAV.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, user)) })).filter((g) => g.items.length)
 }
 
 export type IconType = ComponentType<{ className?: string }>
 
 /** One icon per page, found by its link. Used by the sidebar, the page headings and the header search. */
 export const NAV_ICONS: Record<string, IconType> = {
-  '/app/employees': UsersIcon, '/app/departments': BuildingIcon, '/app/designations': BadgeCheckIcon, '/app/people-mapping': NetworkIcon, '/app/assets': LaptopIcon,
-  '/app/onboarding/submissions': ClipboardCheckIcon, '/app/onboarding/policies': FileTextIcon, '/app/recruitment/openings': BriefcaseIcon, '/app/recruitment/applicants': IdCardIcon,
-  '/app/resignations': UserMinusIcon, '/app/resignations/submit': FilePlusIcon,
-  '/app/attendance/check-in-out': FingerprintIcon, '/app/attendance/records': ClockIcon, '/app/attendance/web-records': GlobeIcon, '/app/attendance/bulk-mark': CheckSquareIcon,
-  '/app/attendance/summary': ChartAreaIcon, '/app/leave/dashboard': GaugeIcon, '/app/leave': CalendarDaysIcon, '/app/leave/apply': CalendarPlusIcon, '/app/leave/balances': ScaleIcon,
-  '/app/holidays/years': CalendarCheckIcon, '/app/holidays/weekly-offs': CoffeeIcon, '/app/holidays': GiftIcon,
-  '/app/dsr/log': ClipboardListIcon, '/app/dsr/history': HistoryIcon, '/app/dsr/tracker': TargetIcon, '/app/forms': ClipboardIcon, '/app/workflows': WorkflowIcon,
-  '/app/approvals/templates': ListChecksIcon, '/app/approvals/mapping': GitBranchIcon, '/app/approvals/mapped': LayersIcon,
-  '/app/settings': SettingsIcon, '/app/settings/geofence': MapPinIcon, '/app/settings/wifi': WifiIcon, '/app/intranet-apps': LayoutGridIcon, '/app/servers': ServerIcon,
-  '/app/rbac/roles': ShieldIcon, '/app/rbac/users': UserCogIcon, '/app/rbac/permissions': KeyIcon, '/app/rbac/pending': HourglassIcon, '/app/numbering-series': HashIcon,
-  '/app/logs/audit': ShieldCheckIcon, '/app/logs/machine': CpuIcon, '/app/reports': PieChartIcon, '/app/tickets': LifeBuoyIcon, '/app/profile': UserCircleIcon,
-  '/app/leave/settings': SettingsIcon, '/app/settings/email-templates': FileTextIcon, '/app/dsr': BarChartHorizontalIcon,
+  '/employees': UsersIcon, '/departments': BuildingIcon, '/designations': BadgeCheckIcon, '/people-mapping': NetworkIcon, '/assets': LaptopIcon,
+  '/onboarding/submissions': ClipboardCheckIcon, '/onboarding/policies': FileTextIcon, '/recruitment/openings': BriefcaseIcon, '/recruitment/applicants': IdCardIcon,
+  '/resignations': UserMinusIcon, '/resignations/submit': FilePlusIcon,
+  '/attendance/check-in-out': FingerprintIcon, '/attendance/records': ClockIcon, '/attendance/web-records': GlobeIcon, '/attendance/bulk-mark': CheckSquareIcon,
+  '/attendance/summary': ChartAreaIcon, '/leave/dashboard': GaugeIcon, '/leave': CalendarDaysIcon, '/leave/apply': CalendarPlusIcon, '/leave/balances': ScaleIcon,
+  '/holidays/years': CalendarCheckIcon, '/holidays/weekly-offs': CoffeeIcon, '/holidays': GiftIcon,
+  '/dsr/log': ClipboardListIcon, '/dsr/history': HistoryIcon, '/dsr/tracker': TargetIcon, '/forms': ClipboardIcon, '/workflows': WorkflowIcon,
+  '/approvals/templates': ListChecksIcon, '/approvals/mapping': GitBranchIcon, '/approvals/mapped': LayersIcon,
+  '/settings': SettingsIcon, '/settings/geofence': MapPinIcon, '/settings/wifi': WifiIcon, '/intranet-apps': LayoutGridIcon, '/servers': ServerIcon,
+  '/rbac/roles': ShieldIcon, '/rbac/users': UserCogIcon, '/rbac/permissions': KeyIcon, '/rbac/pending': HourglassIcon, '/numbering-series': HashIcon,
+  '/logs/audit': ShieldCheckIcon, '/logs/machine': CpuIcon, '/reports': PieChartIcon, '/tickets': LifeBuoyIcon, '/profile': UserCircleIcon,
+  '/leave/settings': SettingsIcon, '/settings/email-templates': FileTextIcon, '/dsr': BarChartHorizontalIcon,
 }
 
 /** Colour of each menu section (icon tile on page headings, icon in the sidebar). Whole class names so Tailwind keeps them. */
@@ -210,12 +210,12 @@ export const SECTION_TONES: Record<string, { tile: string; text: string }> = {
 export function sectionForPath(pathname: string): { icon: IconType | undefined; tone: { tile: string; text: string } } {
   let best: { href: string; section: string } | undefined
   const consider = (href: string, section: string) => {
-    const h = href.slice(4)
+    const h = href
     if ((pathname === h || pathname.startsWith(h + '/')) && (!best || href.length > best.href.length)) best = { href, section }
   }
   NAV.forEach((g) => g.items.forEach((i) => consider(i.href, g.key)))
-  consider(REPORTS.href, 'reports'); consider(SUPPORT.href, 'other'); consider('/app/profile', 'other')
-  Object.keys(NAV_ICONS).forEach((h) => { if (!best || (h.length > best.href.length && (pathname === h.slice(4) || pathname.startsWith(h.slice(4) + '/')))) best = { href: h, section: best?.section ?? 'other' } })
+  consider(REPORTS.href, 'reports'); consider(SUPPORT.href, 'other'); consider('/profile', 'other')
+  Object.keys(NAV_ICONS).forEach((h) => { if (!best || (h.length > best.href.length && (pathname === h || pathname.startsWith(h + '/')))) best = { href: h, section: best?.section ?? 'other' } })
   const found = best as { href: string; section: string } | undefined
   return { icon: found ? NAV_ICONS[found.href] : undefined, tone: SECTION_TONES[found?.section ?? 'other']! }
 }
@@ -223,9 +223,9 @@ export function sectionForPath(pathname: string): { icon: IconType | undefined; 
 /** Browser tab title for a path such as `/employees/5/edit`: the longest sidebar link that is a prefix of it, e.g. "Employees". */
 export function titleForPath(pathname: string): string {
   let best: NavLeaf | undefined
-  const items = [...NAV.flatMap((g) => g.items), REPORTS, SUPPORT, { label: 'My profile', href: '/app/profile' }]
+  const items = [...NAV.flatMap((g) => g.items), REPORTS, SUPPORT, { label: 'My profile', href: '/profile' }]
   for (const i of items) {
-    const h = i.href.slice(4)
+    const h = i.href
     if ((pathname === h || pathname.startsWith(h + '/')) && (!best || i.href.length > best.href.length)) best = i
   }
   return best ? best.label : pathname === '/' ? 'Home' : ''
@@ -244,15 +244,15 @@ export function breadcrumbsForPath(pathname: string): Crumb[] {
   if (pathname === '/') return []
   const entries: { leaf: NavLeaf; group?: string }[] = [
     ...NAV.flatMap((g) => g.items.map((leaf) => ({ leaf, group: g.label }))),
-    { leaf: REPORTS }, { leaf: SUPPORT }, { leaf: { label: 'My profile', href: '/app/profile' } },
+    { leaf: REPORTS }, { leaf: SUPPORT }, { leaf: { label: 'My profile', href: '/profile' } },
   ]
   let best: { leaf: NavLeaf; group?: string } | undefined
   for (const e of entries) {
-    const h = e.leaf.href.slice(4)
+    const h = e.leaf.href
     if ((pathname === h || pathname.startsWith(h + '/')) && (!best || e.leaf.href.length > best.leaf.href.length)) best = e
   }
   const segs = pathname.split('/').filter(Boolean)
-  const base = best ? best.leaf.href.slice(4).split('/').filter(Boolean).length : 0
+  const base = best ? best.leaf.href.split('/').filter(Boolean).length : 0
   const rest = segs.slice(base)
   const isId = (x: string) => /^\d+$/.test(x) || /^[0-9a-f-]{20,}$/i.test(x)
   const words = rest.filter((x) => !isId(x)).map(nice)
@@ -260,7 +260,7 @@ export function breadcrumbsForPath(pathname: string): Crumb[] {
   const trail: Crumb[] = []
   if (best) {
     if (best.group && best.group !== best.leaf.label) trail.push({ label: best.group })
-    trail.push({ label: best.leaf.label, to: words.length ? best.leaf.href.slice(4) : undefined })
+    trail.push({ label: best.leaf.label, to: words.length ? best.leaf.href : undefined })
   } else if (segs[0]) {
     trail.push({ label: nice(segs[0]), to: segs.length > 1 ? '/' + segs[0] : undefined })
     words.splice(0, words.length, ...rest.slice(1).filter((x) => !isId(x)).map(nice), ...(isId(rest[rest.length - 1]!) && rest.length > 1 ? ['Details'] : []))
@@ -271,8 +271,8 @@ export function breadcrumbsForPath(pathname: string): Crumb[] {
 
 /** Which "new things" counter (from /api/app/notifications/ menu_counts) belongs on each sidebar link. */
 export const MENU_KEY: Record<string, string> = {
-  '/app/employees': 'employees', '/app/departments': 'departments', '/app/designations': 'designations', '/app/assets': 'assets',
-  '/app/onboarding/submissions': 'onboarding_submissions', '/app/recruitment/applicants': 'recruitment_applicants', '/app/resignations': 'resignation_all',
-  '/app/leave': 'leave_requests', '/app/holidays': 'holidays_list', '/app/dsr/history': 'daily_service_reports', '/app/forms': 'forms', '/app/workflows': 'workflows',
-  '/app/approvals/templates': 'approval_templates', '/app/reports': 'reports', '/app/tickets': 'support', '/app/settings': 'settings', '/app/rbac/users': 'user_roles',
+  '/employees': 'employees', '/departments': 'departments', '/designations': 'designations', '/assets': 'assets',
+  '/onboarding/submissions': 'onboarding_submissions', '/recruitment/applicants': 'recruitment_applicants', '/resignations': 'resignation_all',
+  '/leave': 'leave_requests', '/holidays': 'holidays_list', '/dsr/history': 'daily_service_reports', '/forms': 'forms', '/workflows': 'workflows',
+  '/approvals/templates': 'approval_templates', '/reports': 'reports', '/tickets': 'support', '/settings': 'settings', '/rbac/users': 'user_roles',
 }

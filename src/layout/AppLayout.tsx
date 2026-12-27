@@ -19,6 +19,7 @@ import { canSee, titleForPath } from '@/nav'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useAuth } from '@/auth/AuthProvider'
 import { AppSidebar } from './AppSidebar'
+import { SERVER_PATH } from '@/lib/serverPath'
 import FirstTimePassword from '@/auth/FirstTimePassword'
 
 export default function AppLayout() {
@@ -45,14 +46,15 @@ export default function AppLayout() {
   const canSettings = canSee({ label: '', href: '', any: ['settings.view', 'settings.manage_templates', 'settings.manage_email', 'leave.settings', 'settings.geofencing', 'settings.wifi_networks'] }, user)
   const iconBtn = 'hidden size-9 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 md:grid'
 
-  // Links that point inside the React app move without a page reload; everything else is a classic Django page.
+  // Links that point inside the React app move without a page reload; SERVER_PATH ones are loaded from Django.
   const onClickCapture = (e: React.MouseEvent) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     const a = (e.target as HTMLElement).closest('a')
     const href = a?.getAttribute('href')
-    if (href && (href === '/app' || href.startsWith('/app/')) && !a?.target) {
+    // Django may still send /app/... addresses (settings cards), so the old prefix is dropped here.
+    if (href?.startsWith('/') && !href.startsWith('//') && !SERVER_PATH.test(href) && !a?.target && !a?.hasAttribute('download')) {
       e.preventDefault()
-      navigate(href.replace(/^\/app/, '') || '/')
+      navigate(href.replace(/^\/app(?=\/|$)/, '') || '/')
     }
   }
 

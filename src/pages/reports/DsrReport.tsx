@@ -101,7 +101,7 @@ export default function DsrReport() {
       <PageHeader className="print:hidden" title="DSR Report" description="Who filed how many DSRs, who missed days, and what is waiting for approval."
         actions={<><Button variant="outline" size="sm" asChild><Link to="/reports">All reports</Link></Button><Button variant="outline" size="sm" onClick={() => window.print()}><PrinterIcon /> Print</Button><Button size="sm" asChild><a href={exportUrl} download><DownloadIcon /> Export to Excel</a></Button></>} />
       <div className="@container"><div className="flex gap-5">
-        <ReportRail href="/app/reports/dsr-report" />
+        <ReportRail href="/reports/dsr-report" />
         <div className="min-w-0 flex-1">
           {d && <KpiStrip items={d.kpis} />}
           <Card className="mb-4 flex flex-wrap items-end gap-3 p-4 print:hidden">

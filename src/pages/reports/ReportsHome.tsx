@@ -51,7 +51,7 @@ export default function ReportsHome() {
               </h2>
               <div>
                 {g.items.map((i) => (
-                  <Link key={i.href} to={i.href.replace(/^\/app/, "")} className="-mx-2 block border-t px-2 py-3 outline-none transition-colors first:border-t-0 hover:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link key={i.href} to={i.href} className="-mx-2 block border-t px-2 py-3 outline-none transition-colors first:border-t-0 hover:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="text-[14px] font-semibold leading-snug">{i.title}</div>
                     <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{i.desc}</p>
                   </Link>

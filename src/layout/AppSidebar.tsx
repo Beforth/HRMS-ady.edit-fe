@@ -19,7 +19,7 @@ const groupIcon: Record<string, React.ReactNode> = {
 
 /** A React page is highlighted when it is the longest sidebar link that matches the current path. */
 const makeIsActive = (pathname: string) => (href: string, items: { href: string }[]) => {
-  const mine = (h: string) => h.startsWith('/app/') && (pathname === h.slice(4) || pathname.startsWith(h.slice(4) + '/'))
+  const mine = (h: string) => pathname === h || pathname.startsWith(h + '/')
   if (!mine(href)) return false
   return !items.some((o) => o.href.length > href.length && mine(o.href))
 }
@@ -45,7 +45,7 @@ function Brand({ user, onWhatsNew }: { user: Me; onWhatsNew: () => void }) {
   )
   return (
     <SidebarHeader className="h-16 gap-2.5 py-0">
-      <a href="/app/" className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><img src="/static/aureole-logo.png" alt="Aureole" className="h-10 w-auto" /></a>
+      <a href="/" className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><img src="/static/aureole-logo.png" alt="Aureole" className="h-10 w-auto" /></a>
       {!collapsed && (
         <>
           {apps.length > 0 ? (
@@ -135,12 +135,12 @@ export function AppSidebar({ user, pathname, onWhatsNew, logout }: { user: Me; p
     )
   }
   const single = (leaf: { label: string; href: string; any?: string[] }, icon: React.ReactNode, tone: string) =>
-    canSee(leaf, user) ? <SidebarItem icon={icon} iconClass={tone} label={leaf.label} href={leaf.href} badge={count(leaf.href)} active={pathname === leaf.href.slice(4) || pathname.startsWith(leaf.href.slice(4) + '/')} /> : null
+    canSee(leaf, user) ? <SidebarItem icon={icon} iconClass={tone} label={leaf.label} href={leaf.href} badge={count(leaf.href)} active={pathname === leaf.href || pathname.startsWith(leaf.href + '/')} /> : null
   return (
     <Sidebar>
       <Brand user={user} onWhatsNew={onWhatsNew} />
       <SidebarContent>
-        <SidebarItem icon={<HomeIcon />} iconClass="text-primary" label="Dashboard" href="/app/" active={pathname === '/'} />
+        <SidebarItem icon={<HomeIcon />} iconClass="text-primary" label="Dashboard" href="/" active={pathname === '/'} />
         <Group k="employees" /><Group k="lifecycle" /><Group k="time" />
         <SidebarDivider />
         <Group k="work" />

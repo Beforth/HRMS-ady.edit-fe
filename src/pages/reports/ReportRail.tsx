@@ -22,7 +22,7 @@ export function ReportRail({ href }: { href: string }) {
             {g.items.map((i) => {
               const on = i.href === href
               return (
-                <Link key={i.href} to={i.href.replace(/^\/app/, '')} aria-current={on ? 'page' : undefined}
+                <Link key={i.href} to={i.href} aria-current={on ? 'page' : undefined}
                   className={cn('block rounded-md px-2 py-1 text-[13px] leading-snug outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
                     on ? 'bg-primary/10 font-semibold text-primary hover:bg-primary/10' : 'text-foreground/80')}>{i.title}</Link>
               )

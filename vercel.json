@@ -1,35 +1,32 @@
 {
   "redirects": [
     {
-      "source": "/",
-      "destination": "/app/",
+      "source": "/app",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/:path*",
       "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/app/assets/:path*",
-      "destination": "/assets/:path*"
+      "source": "/((?:api|static|media|pwa|ws|admin|intranet|audit-logs|settings/backup-restore)/.*)",
+      "destination": "https://hrms.encryptedbar.com/$1"
     },
     {
-      "source": "/app/favicon.svg",
-      "destination": "/favicon.svg"
+      "source": "/((?:.*/)?(?:export|print|bulk-print|template|resume-download|additional-document-download)/?)",
+      "destination": "https://hrms.encryptedbar.com/$1"
     },
     {
-      "source": "/app",
+      "source": "/(sw\\.js|manifest\\.json)",
+      "destination": "https://hrms.encryptedbar.com/$1"
+    },
+    {
+      "source": "/(.*)",
       "destination": "/index.html"
-    },
-    {
-      "source": "/app/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/app/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/((?!app(?:/|$)|assets/).*)",
-      "destination": "https://demo-hrms.encryptedbar.com/$1"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { SidebarPref } from '@/components/SidebarPref'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useEffect, useRef, useState } from 'react'
 import { PageHeader } from '@/components/ui/app-shell'
@@ -46,6 +47,7 @@ export default function ProfilePage() {
         <Details p={p} onSaved={apply} />
         <PasswordCard />
         <PrefsCard p={p} onSaved={apply} />
+        <SidebarPref />
       </div>
     </>
   )
@@ -117,7 +119,7 @@ function PasswordCard() {
     try {
       await api('/api/app/profile/password/', { method: 'POST', body: f })
       toast.success('Password changed. Please sign in again.')
-      setTimeout(() => { window.location.href = '/app/login' }, 1200)     // the server ended this session
+      setTimeout(() => { window.location.href = '/login' }, 1200)     // the server ended this session
     } catch (e) { setError(msg(e)); setBusy(false) }
   }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })

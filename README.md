@@ -3,7 +3,7 @@
 The React front end for the HRMS. The Django project (`HRMS-ady.edit`) stays the backend: this app talks to it through a
 session-cookie JSON API under `/api/app/`. There is one login, one cookie and one address, the same as the old HTML site.
 
-- **Stack:** React 19, TypeScript, Vite, Tailwind 4, react-router (served under `/app`), Radix UI.
+- **Stack:** React 19, TypeScript, Vite, Tailwind 4, react-router (served at the root), Radix UI.
 - **Components:** copied in from [befui](https://github.com/RandomKid24/befui) (`src/components/ui`), plus shared pieces of our own (`src/components/shared`).
 - **Backend API:** documented in the Django repo, `docs/SPA_API.md`.
 
@@ -15,9 +15,10 @@ session-cookie JSON API under `/api/app/`. There is one login, one cookie and on
    npm install        # once
    npm run dev
    ```
-3. Open <http://localhost:5173/app/>.
+3. Open <http://localhost:5173/>.
 
-Everything outside `/app/` (the old pages, `/api/`, `/static/`, `/media/`, websockets) is passed to Django by the Vite dev
+Django addresses (`/api/`, `/static/`, `/media/`, exports, print pages, websockets; see `src/lib/serverPath.ts`) are passed
+to Django by the Vite dev
 server, so the browser sees one address and one login cookie, exactly like production. For a backend on another address:
 
 ```bash
@@ -35,10 +36,9 @@ DJANGO_URL=http://host:port npm run dev
 
 ## Build and deploy
 
-`npm run build` writes a static site to `dist/` (every address starts with `/app/`). Django serves it: the folder named by the
-`SPA_DIST_DIR` setting (default `frontend_dist/` in the Django project) is mounted at `/app/`. Hashed files under `assets/` are
-cached for a year, `index.html` is never cached, and any `/app/...` address without a file behind it gets `index.html`, so a deep
-link such as `/app/leave/5` opens directly. No separate web server is needed.
+`npm run build` writes a static site to `dist/`, served from the root of the domain. It is deployed on Vercel:
+`vercel.json` forwards the Django addresses to the backend and gives every other address `index.html`. Old `/app/...`
+links redirect to the new ones. Vercel does not forward websockets, so live notifications need another host.
 
 ## How it fits together
 
@@ -51,7 +51,7 @@ link such as `/app/leave/5` opens directly. No separate web server is needed.
 - **`src/App.tsx`** holds the routes. A route is wrapped in `<Guard any={[...]}>` or `<Guard superOnly>`; a person without
   access sees a "no permission" page.
 - **Real time:** notifications and "who is online" use the websocket and heartbeat that Django already provides (`src/lib/realtime.ts`, `src/lib/presence.ts`).
-- Links and `navigate()` use paths **without** `/app` (the router already adds it): `to="/employees"`, never `to="/app/employees"`.
+- A new Django address (not a React page) goes into `src/lib/serverPath.ts`, `vercel.json` and `vite.config.ts`.
 
 ## What is in it
 

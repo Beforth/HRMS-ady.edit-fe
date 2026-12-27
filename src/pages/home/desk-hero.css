@@ -60,12 +60,24 @@
         .desk-hero--wide .desk-note { padding: 18px 18px 14px; }
         .desk-hero--wide .desk-quote { min-height: 5.5em; }
     }
-    /* Tablet / phone: calendar and mug go, notes stack, nothing is clipped. */
-    @container (max-width: 1151px) {
-        .desk-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 14px; }
-        .desk-side { display: none; }
-        .desk-col { flex-direction: row; } .desk-col > * { flex: 1 1 0; min-width: 0; }
-        .desk-greet { font-size: 32px; }
-    }
-    @media (max-width: 480px) { .desk-greet { font-size: 28px; } .desk-sub { font-size: 19px; } .desk-col { flex-direction: column; } }
+    /* Smaller laptops / tablets landscape: same one-row board, type scales with the width. */
+@container (min-width: 600px) and (max-width: 1151px) {
+    .desk-hero--wide { grid-template-columns: 70px minmax(0, 1.25fr) minmax(0, 2fr); gap: 12px; padding: 18px 12px; }
+    .desk-hero--wide .desk-col { flex-direction: row; gap: 10px; align-items: stretch; }
+    .desk-hero--wide .desk-col > * { flex: 1 1 0; min-width: 0; }
+    .desk-hero--wide .desk-note { padding: 14px 10px 12px; }
+    .desk-hero--wide .desk-greet { font-size: clamp(24px, 3.6cqw, 40px); }
+    .desk-hero--wide .desk-sub { font-size: clamp(17px, 2.1cqw, 23px); }
+    .desk-hero--wide .desk-row { flex-wrap: wrap; gap: 6px; }
+    .desk-hero--wide .desk-hrs { font-size: clamp(22px, 3.4cqw, 38px); }
+    .desk-hero--wide .desk-txt { font-size: clamp(17px, 2.1cqw, 23px); }
+    .desk-hero--wide .desk-quote { font-size: clamp(16px, 2cqw, 22px); -webkit-line-clamp: 6; overflow-wrap: break-word; }
+}
+/* Tablet / phone: calendar and mug go, notes stack, nothing is clipped. */
+    @container (max-width: 599px) {
+    .desk-hero { grid-template-columns: 70px minmax(0, 1fr); gap: 16px 12px; padding: 18px 12px; }
+    .desk-col { grid-column: 1 / -1; flex-direction: row; } .desk-col > * { flex: 1 1 0; min-width: 0; }
+    .desk-greet { font-size: 32px; }
+}
+@media (max-width: 480px) { .desk-greet { font-size: 28px; } .desk-sub { font-size: 19px; } .desk-col { flex-direction: column; } .desk-hero { grid-template-columns: minmax(0, 1fr); } .desk-side { display: none; } }
     @media (prefers-reduced-motion: reduce) { .desk-hero *, .desk-hero { animation: none !important; transition: none !important; } }

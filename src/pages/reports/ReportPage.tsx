@@ -191,7 +191,7 @@ export default function ReportPage() {
           {d && <Button variant="outline" onClick={() => window.print()}><PrinterIcon /> Print</Button>}
           {d && <Button variant="outline" asChild><a href={d.export_url}><DownloadIcon /> Excel</a></Button>}</>} />
       <div className="@container"><div className="flex gap-5">
-      <ReportRail href={`/app/reports/${slug}`} />
+      <ReportRail href={`/reports/${slug}`} />
       <div className="min-w-0 flex-1">
       {d && (
         <div className="mb-3 flex flex-wrap items-center gap-3 print:hidden">

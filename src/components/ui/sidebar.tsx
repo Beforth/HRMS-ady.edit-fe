@@ -14,6 +14,9 @@ interface SidebarState {
   mobileOpen: boolean;
   setMobileOpen: (v: boolean) => void;
   isDesktop: boolean;
+  /** Stays a rail; a click opens it, choosing a page or clicking away closes it again. */
+  autoCompact: boolean;
+  setAutoCompact: (v: boolean) => void;
 }
 const Ctx = React.createContext<SidebarState | null>(null);
 
@@ -38,17 +41,28 @@ function useIsDesktop() {
 
 export function SidebarProvider({ children, defaultCollapsed = false }: { children: React.ReactNode; defaultCollapsed?: boolean }) {
   // Starts as an icon rail on small laptops (under 1440px wide) so the page keeps its room; once someone toggles it, their choice is remembered.
-  const [collapsed, setCollapsedState] = React.useState(() => {
+  const [savedCollapsed, setSavedCollapsed] = React.useState(() => {
     try { const saved = localStorage.getItem('sidebar-collapsed'); if (saved !== null) return saved === '1'; } catch { /* private mode */ }
     return defaultCollapsed || window.innerWidth < 1440;
   });
+  const [autoCompact, setAutoState] = React.useState(() => {
+    try { return localStorage.getItem('sidebar-auto-compact') === '1'; } catch { return false; }
+  });
+  const [open, setOpen] = React.useState(false);
+  const collapsed = autoCompact ? !open : savedCollapsed;
   const setCollapsed = React.useCallback((v: boolean) => {
-    setCollapsedState(v);
+    if (autoCompact) return setOpen(!v);
+    setSavedCollapsed(v);
     try { localStorage.setItem('sidebar-collapsed', v ? '1' : '0'); } catch { /* private mode */ }
+  }, [autoCompact]);
+  const setAutoCompact = React.useCallback((v: boolean) => {
+    setAutoState(v);
+    setOpen(false);
+    try { localStorage.setItem('sidebar-auto-compact', v ? '1' : '0'); } catch { /* private mode */ }
   }, []);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isDesktop = useIsDesktop();
-  const value = React.useMemo(() => ({ collapsed, setCollapsed, mobileOpen, setMobileOpen, isDesktop }), [collapsed, setCollapsed, mobileOpen, isDesktop]);
+  const value = React.useMemo(() => ({ collapsed, setCollapsed, mobileOpen, setMobileOpen, isDesktop, autoCompact, setAutoCompact }), [collapsed, setCollapsed, mobileOpen, isDesktop, autoCompact, setAutoCompact]);
   return (
     <Ctx.Provider value={value}>
       <TooltipProvider delayDuration={100}>{children}</TooltipProvider>
@@ -73,11 +87,29 @@ export function SidebarTrigger({ className }: { className?: string }) {
 
 export function Sidebar({ children, className }: { children: React.ReactNode; className?: string }) {
   const state = useSidebar();
-  const { collapsed, mobileOpen, setMobileOpen, isDesktop } = state;
+  const { collapsed, setCollapsed, mobileOpen, setMobileOpen, isDesktop, autoCompact } = state;
+  const ref = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    if (!autoCompact || collapsed) return;
+    const away = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (!ref.current?.contains(t) && !t.closest('[role="menu"]')) setCollapsed(true);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [autoCompact, collapsed, setCollapsed]);
   return (
     <>
       <aside
+        ref={ref}
         data-collapsed={collapsed}
+        onClick={(e) => {
+          if (!autoCompact) return;
+          const t = e.target as Element;
+          if (!e.currentTarget.contains(t)) return;
+          if (!collapsed) { if (t.closest('a')) setCollapsed(true); }
+          else if (!t.closest('a,button')) setCollapsed(false);
+        }}
         className={cn(
           'hidden shrink-0 flex-col overflow-hidden rounded-2xl border bg-card/85 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] backdrop-blur-xl transition-[width] duration-(--dur-base) ease-out lg:m-3 lg:mr-0 lg:flex',
           collapsed ? 'w-[3.75rem]' : 'w-64',

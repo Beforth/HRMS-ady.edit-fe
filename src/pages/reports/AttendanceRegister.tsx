@@ -79,7 +79,7 @@ export default function AttendanceRegister() {
           {d && <Button variant="outline" onClick={() => window.print()}><PrinterIcon /> Print</Button>}
           {d && <Button variant="outline" asChild><a href={exportUrl}><DownloadIcon /> Excel</a></Button>}</>} />
       <div className="@container"><div className="flex gap-5">
-        <ReportRail href="/app/reports/attendance-register" />
+        <ReportRail href="/reports/attendance-register" />
         <div className="min-w-0 flex-1">
           {d && (
             <div className="mb-3 flex flex-wrap items-center gap-3 print:hidden">

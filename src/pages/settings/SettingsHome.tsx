@@ -4,12 +4,13 @@ import { Alert } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SidebarPref } from '@/components/SidebarPref'
 import { api } from '@/lib/api'
 
 interface CardInfo { key: string; title: string; desc: string; href: string }
 
 const cls = 'rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-// /app/... links are caught by the layout and move without a reload; the classic backup page loads normally
+// in-app links are caught by the layout and move without a reload; the classic backup page loads normally
 const Tile = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} className={cls}>{children}</a>
 
 export default function SettingsHome() {
@@ -31,6 +32,7 @@ export default function SettingsHome() {
           ))}
         </div>
       )}
+      <div className="mt-4"><SidebarPref /></div>
     </>
   )
 }
