@@ -37,13 +37,14 @@ Components alone do not make a good screen. A page of headings, rules and grey s
 
 ## Fonts (what befui uses, and where)
 
-Two families, nothing else. Do not add a third.
-- **Onest** (`font-sans`, the page default): all UI text, headings, buttons, labels, table cells, numbers. Weights 400 body, 500 labels and buttons, 600 titles and headlines. Headlines use tight tracking (`tracking-tight`, -0.02em and up).
+Three families, nothing else. Do not add a fourth.
+- **Outfit** (`font-sans`, the page default): all UI text, headings, buttons, labels, table cells, numbers. Weights 400 body, 500 labels and buttons, 600 titles and headlines. Headlines use tight tracking (`tracking-tight`, -0.02em and up).
+- **Caveat** (`font-hand`): greetings, empty states and sticky notes only. Weights 500 and 700. Never for labels, headings or table text.
 - **JetBrains Mono** (`font-mono`): code, keys, IDs, file paths, CLI commands, kbd, API tokens. Weights 400 and 500. Never for body copy or headings.
-- Numbers in tables, stats and prices: keep Onest and add `tabular-nums` (already on `table`, `output`, `time`, `kbd`, `[data-tabular]`) so digits line up.
+- Numbers in tables, stats and prices: keep Outfit and add `tabular-nums` (already on `table`, `output`, `time`, `kbd`, `[data-tabular]`) so digits line up.
 - Sizes: 11 (uppercase labels, tracked), 12, 13 (dense UI), 14 (default), 16, 18, 20, 24, 30, 36+. One scale per page, do not invent in-between sizes.
 - Use the tokens, never a literal family: `font-sans`, `font-mono`, or `var(--font-sans)` / `var(--font-mono)` in CSS. Plain HTML components get the same families from the CDN css.
 - Load them once, in `<head>` (the theme CSS from `init` only names them, it does not download them):
-  `<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />`
+  `<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />`
   Flutter widgets use bundled Inter instead (`flutter/assets/fonts`), set by the befui theme.
 <!-- befui:end -->

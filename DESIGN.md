@@ -23,7 +23,7 @@ The rules this app follows so pages look the same everywhere. Read it before add
 
 ## Colour and look
 
-- **The working area is not plain white.** `.app-content` (index.css) has a faint grey tint with two soft colour washes in the top corners; cards stay white on top of it. No dots, lines or patterns. Printing turns it off.
+- **The working area is flat warm paper** (`.app-frame`, `#f7f4ee`); cards stay white on top of it. No washes, dots, lines or patterns. Printing turns it off.
 - Use the design tokens (`primary`, `success`, `warning`, `info`, `destructive`, `muted`, `border`, `card`), never raw hex in pages. Action icons are coloured by meaning (approve green, reject red).
 - Do not add decoration for its own sake: no dotted or pattern backgrounds, no filler badges or pills that say nothing, no "secure / powered by" slogans.
 - Words are plain and short ("Check in", not "Initiate attendance workflow").
@@ -78,3 +78,183 @@ The rules this app follows so pages look the same everywhere. Read it before add
 ## Links inside the app
 - The router already lives under `/app`. `<Link to>` and `navigate()` take paths WITHOUT it: `/reports`, never `/app/reports` (that opens `/app/app/reports` and shows "Nothing here"). A plain `<a href="/app/...">` from backend text is fine; the click handler in `AppLayout` fixes it. An address that comes from the backend and goes into `<Link>` must have `/app` stripped first.
 - The page colour (`.app-frame`) is one flat warm colour, `#f7f4ee`. No gradients or washes on it; cards are white on top.
+
+---
+
+# Design reference (sizes, tokens, components)
+
+Measured from the source. The rules above say how to build; this says what exists. Tailwind spacing unit = 4px (`p-3` = 12px).
+
+## 1. Stack
+
+| Area | Used |
+|---|---|
+| Framework | React 19, TypeScript 7, Vite 8, React Router 7 (`basename="/app"`) |
+| Styling | Tailwind 4 (`@tailwindcss/vite`), CSS variables in `src/index.css`, `class-variance-authority`, `clsx` + `tailwind-merge` (`cn`) |
+| Primitives | Radix: avatar, checkbox, dialog, dropdown-menu, label, progress, select, separator, slot, toggle-group, tooltip |
+| Components | befui copies in `src/components/ui`, app pieces in `src/components/shared` |
+| Icons | own set, `components/ui/icons.tsx` (24px grid, default `size-4`) |
+| Charts | hand-made SVG: `ui/charts.tsx` (Sparkline, BarChart, DonutChart), `pages/reports/charts.tsx` (ChartCard, BarList, GroupedBars), `shared/dashboard.tsx` (AreaChart, Ring). No chart library |
+| Lint | oxlint |
+| Backend | Django on :8000; Vite on :5173 proxies everything outside `/app` |
+
+## 2. Colour tokens
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| background | `#ffffff` | `#0a0c10` | inputs, base |
+| foreground | `#1f1a14` | `#e6e9ef` | text |
+| card / popover | `#ffffff` | `#0f1218` | sheets, menus |
+| primary | `#2563eb` | `#3b82f6` | actions, active menu |
+| primary-foreground | `#ffffff` | `#0a0c10` | text on primary |
+| secondary | `#f3eee3` | `#171b23` | hover, chips, tracks |
+| muted | `#faf7f0` | `#11141b` | quiet fills |
+| muted-foreground | `#6a6150` | `#8b94a5` | secondary text |
+| accent / -foreground | `#eff6ff` / `#1d4ed8` | `#14213d` / `#93c5fd` | selected row |
+| border / input | `#e6dfd0` / `#e0d8c8` | `#1f2430` / `#272d3a` | lines |
+| ring | `#3b82f6` | `#3b82f6` | focus |
+| destructive | `#e11d48` | `#f43f5e` | delete, rejected |
+| success | `#047857` | `#10b981` | approved, online |
+| warning | `#d97706` | `#f59e0b` | pending |
+| info | `#2563eb` | `#60a5fa` | information |
+
+Derived: `primary-soft` = primary 10%, `primary-ring` = primary 35%. Page paper (`.app-frame`): `#f7f4ee`; dark = 2.6% foreground mix with a faint primary glow top right.
+
+Section colours (sidebar icons, page-heading tiles): Employees = primary, Joining & Leaving = violet-600, Attendance & Leave = success, Work & Approvals = warning, Admin = info, Reports = cyan-600, Support/other = pink-600. Avatar fallbacks: blue, emerald, violet, amber, rose, cyan at 15%, picked from a hash of the name.
+
+## 3. Type
+
+Families: **Outfit** (`font-sans`, all UI), **Caveat** (`font-hand`, greetings, empty states, notes), `font-mono` (JetBrains Mono, keys and shortcuts). `index.html` loads Outfit 100-900, Caveat 500/700 and JetBrains Mono 400/500.
+
+| Size | Where |
+|---|---|
+| 10-10.5px | kbd, count pills, stamps |
+| 11px | badges, table headers (uppercase, tracked), menu labels, chips |
+| 12px `text-xs` | hints, errors, sublines |
+| 13px | tables, menu items, labels, descriptions, breadcrumbs, small buttons |
+| 13.5px | sidebar rows, sidebar user name |
+| 14px `text-sm` | default control text, card titles |
+| 15px | large buttons, login subtext |
+| 16px | dialog titles, panel titles |
+| 19px | "HRMS" wordmark |
+| 20px `text-xl` | page `h1` (600) |
+| 24 / 32px | KPI numbers (phone / `sm`+) |
+| 30px `text-3xl` | login heading |
+
+Headings: `h1` -0.025em, `h2` -0.02em, `h3` -0.01em, balanced wrapping. Tables, time and kbd use tabular numbers.
+
+## 4. Radius, shadow, motion
+
+| Class | px |
+|---|---|
+| `rounded-sm` | 6 |
+| `rounded-md` (buttons, inputs) | 8 |
+| `rounded-lg` (menus, toasts) | 10 |
+| `rounded-xl` (cards, dialogs, sidebar rows) | 14 |
+| `rounded-2xl` (panels, KPI cards, sidebar) | 16 |
+| `rounded-full` | badges, avatars, pills |
+
+Shadows: `--elev-1` (xs, sm), `--elev-2` (md), `--elev-3` (lg, xl). Card: `0 1px 2px /3%`.
+
+Durations: fast 150ms, base 250ms, medium 500ms, slow 700ms, long 1000ms, spring 400ms. Easing: `--ease-out` `cubic-bezier(.22,1,.36,1)`, `--ease-spring` (`linear()`). Buttons press to 0.97. Menus and dialogs pop in and out. `prefers-reduced-motion` turns motion off.
+
+## 5. App frame
+
+```
+.app-frame (h-dvh, flex, paper colour)
+├── aside: floating sidebar (12px gap)
+└── column
+    ├── header.app-topbar  56px
+    └── main.app-content   scrolls, padding 16px / 24px (sm+)
+        └── max-w 1680px, centred: Breadcrumbs, then page
+```
+
+### Sidebar (`layout/AppSidebar.tsx`, `ui/sidebar.tsx`)
+
+| Part | Value |
+|---|---|
+| Width open / rail | 256px / 60px, animated 250ms |
+| Shell | margin 12px (not right), radius 16px, border, `bg-card/85`, backdrop blur XL, soft two-layer shadow |
+| Visible from | 1024px; below it, a 256px slide-over from the left |
+| Default | rail under 1440px wide; choice saved in `localStorage['sidebar-collapsed']` |
+| Header | 64px: Aureole logo 40px high, "HRMS" 19px bold (app switcher if intranet apps exist), version chip 11px on the right |
+| Menu area | padding 12px, 4px between rows, scrolls |
+| Top row | 36px high, radius 14px, 13.5px medium, icon 18px, 10px gap, 12px side padding |
+| Active top row | solid primary, white, semibold |
+| Sub list | indented 22px with a left rule; rows 32px, radius 10px, 13px, icon 16px |
+| Active sub row | primary 10% tint, primary text |
+| Divider | 1px, 12px side margin |
+| Count pill | 18px red (16px in sub rows), "99+" cap; rail shows an 8px dot |
+| Rail | 36px square icons, tooltip on the right; clicking a group opens the sidebar |
+| Footer | user card (radius 16px, avatar 40px with 12px green dot, name, role chip, clock), menu: Profile, Settings, Support, Download App, Logout; "Powered by BeForth" 11px |
+
+Menu order: Dashboard, Employees, Joining & Leaving, Attendance & Leave, divider, Work & Approvals, Reports, Support & Tickets, divider, Admin. Items and permissions live in `src/nav.ts`; hidden if not permitted.
+
+### Top bar
+
+56px, padding 16px / 24px, gap 12px. No line at rest; line and shadow after 2px of scroll. Left: sidebar toggle (32px), search (36px, icon only on phone, 288px from `sm`, `⌘K` / `Ctrl K`). Right: add task, notifications, who's online, support, settings (36px icon buttons, 20px icons), 24px divider, avatar 32px (name from `xl`), logout. Below `md` these fold into the avatar menu.
+
+Popups: search dialog 576px wide at 14% from top, 48px input, list up to 55vh; notifications menu 384px, list up to 384px; Who's Online is a right sheet, 448px.
+
+### Page heading (`PageHeader`)
+
+44px tinted icon tile (20px icon), `h1` 20px, description 13px, actions right, 20px below.
+
+## 6. Controls
+
+Density variables (`data-density`):
+
+| | compact | default | comfortable |
+|---|---|---|---|
+| `--control-h` | 32 | 36 | 40 |
+| `--control-h-sm` | 28 | 32 | 36 |
+| `--control-h-lg` | 36 | 44 | 48 |
+
+**Button.** Sizes: xs 28px, sm 32, md 36 (default), lg 44, icon 36, icon-sm 32. Padding 10 / 12 / 16 / 24px, icon 16px, gap 8px. Variants: primary, secondary, outline, ghost, destructive, link, soft, dark, glow, shine, brutal, raised, outlineGlow; `shape="pill"`. Behaviour: a label starting with a known verb gets an icon (Save, Delete, Export…); "Approve" turns green; ghost buttons are tinted by their `aria-label`/`title` verb; `loading` spins and disables.
+
+**Inputs.** 36px, radius 8, 12px padding, 14px text; focus = ring-coloured border + 3px ring at 15%. Textarea min 80px. Password has show/hide and optional 4-bar meter. `Field` = label (13px medium, red `*`) + control + hint or error (12px), 6px gaps.
+
+**Select.** Trigger as input; list max 288px, trigger width, radius 10. **Checkbox** 16px, radius 5. **Segmented** 28px items in a `secondary` track with a sliding pill. **FileInput** dashed drop area, default limit 10 MB.
+
+## 7. Display
+
+| Component | Size and style |
+|---|---|
+| Table | 13px; header 36px, 11px uppercase; cells 16px × 12px; row hover muted, selected accent; `stickyHead` from 1280px |
+| Pagination | 32px buttons, sliding primary pill, at most 7 items with `…` |
+| Badge | pill, 11px, 8 × 2px; default, outline, primary, success, warning, danger, info; optional 6px dot |
+| Stamp | Approved / Rejected / Cancelled, 10.5px uppercase, rotated -2° |
+| Card | radius 14, border; header/content 20px, title 14px semibold |
+| Panel | radius 16; header 16 × 12px, title 16px, note chip, "View All" |
+| StatCard | radius 16, padding 12 / 16px, tinted gradient, icon tile 36 / 44px, value 24 / 32px |
+| StatGrid | 2 columns, then 2-5 at `xl`; gap 8 / 12px |
+| KpiStrip | one frame, 2 / 3 / 4-5 columns, value 24px |
+| Avatar | xs 24, sm 32, md 40, lg 56, xl 80 |
+| Dialog | max 448px, padding 24, radius 14, black 40% overlay with 2px blur |
+| Sheet | right or left, max 448px |
+| PeekPanel | right, 480px, under the top bar; list pads to match from 1280px; ↑↓ / J K move, Esc closes |
+| Dropdown | min 160px, items 13px |
+| Tooltip | 12px, max 256px, dark; provider delay 150ms (100ms in the shell) |
+| Toast | bottom right, 320px, 4s (6s with action), pauses on hover |
+| Alert | 14px padding, 13px, info/success/warning/danger |
+| EmptyState | dashed box, 48px vertical padding, 40px icon circle, Caveat 22px |
+| Skeleton / Spinner | shimmer 1.6s / 16px ring, shown after 150ms |
+| Progress | 6px bar |
+
+## 8. Page layouts
+
+**Home.** `@container` grid: 1 column, 2 at `@2xl`, 12 at `@6xl`; gap 16px. Chart panels 320px high.
+
+**Desk hero** (`pages/home/desk-hero.css`, its own fixed colours). Wood gradient `#ecd9b8` → `#e2c9a0`, ink `#3a2e1a`, radius 16. Columns 72px / flex / 172px, gap 16, padding 18. Greeting 32px (42px wide), calendar 70px, buttons 34px high, sticky notes pink `#ffb8d4`, yellow `#ffe36e`, green `#b9efb2`, blue `#a9d8ff`, slightly rotated. Container under 1152px hides calendar and mug; under 480px notes stack and greeting is 28px.
+
+**Forms** (`page-form.tsx`). Full width, radius 14, padding 20, `h1` 20px, ruled header and footer, buttons right.
+
+**Reports.** `ReportRail` 208px, sticky, shown from `@6xl`; filters, summary strip, table.
+
+**Login.** Two-tone backdrop with drifting 320px and 384px blurred circles. Card max 1152px, radius 24; from 1024px two panes 6:5 (animation left, form right). Form max 384px, inputs 44px.
+
+**Print** (`print.css`). Menus hidden; `.rp-head`, `.rp-card`, `.rp-table` (10.5px, header repeats).
+
+## 9. Breakpoints
+
+`sm` 640, `md` 768 (top bar icons), `lg` 1024 (sidebar), `xl` 1280 (multi-column, sticky header, peek padding), 1440 (sidebar opens by default), content cap 1680. Container queries: `@md` 448, `@2xl` 672, `@4xl` 896, `@6xl` 1152.
