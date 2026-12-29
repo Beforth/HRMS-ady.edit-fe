@@ -7,7 +7,9 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { isFinal, openSocket } from '@/lib/socket'
 import { cn } from '@/lib/utils'
 
-interface Person { user_id: number; name: string; avatar_url: string | null; page_label: string; state: 'active' | 'idle' | 'away'; idle_seconds: number }
+interface Person { user_id: number; name: string; avatar_url: string | null; page_label: string; state: 'active' | 'idle' | 'away'; idle_seconds: number; doing?: keyof typeof DOING }
+
+const DOING = { typing: 'typing now', unsaved: 'not saved yet', saved: 'just saved' }
 
 const STATE: Record<Person['state'], { label: string; dot: AvatarStatus; pill: string }> = {
   active: { label: 'Active', dot: 'online', pill: 'bg-success/10 text-success' },
@@ -78,7 +80,7 @@ export function WhoIsOnline() {
                   <Avatar name={u.name} src={u.avatar_url ?? undefined} size="md" status={st.dot} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{u.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-primary"><RadioIcon className="size-3" /><span className="truncate">{u.page_label || 'Active'}</span></p>
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-primary"><RadioIcon className="size-3" /><span className="truncate">{u.page_label || 'Active'}</span>{u.doing && DOING[u.doing] && <span className="shrink-0 font-medium text-foreground">· {DOING[u.doing]}</span>}</p>
                   </div>
                   <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums', st.pill)}>{ago(u.state, (u.idle_seconds || 0) + extra)}</span>
                 </div>

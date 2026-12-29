@@ -1,5 +1,7 @@
 // One place that talks to Django. Same address as the classic site, so the login cookie is shared.
 
+export const SAVED = 'app:saved'
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -44,6 +46,7 @@ export async function api<T = unknown>(
     const text = typeof e === 'string' ? e : typeof e?.message === 'string' ? e.message : typeof data?.detail === 'string' ? data.detail : ''
     throw new ApiError(text || `Something went wrong (${res.status}).`, res.status)
   }
+  if (method !== 'GET' && !/ws-ticket|notification/.test(path)) window.dispatchEvent(new Event(SAVED)) // for "Who's Online"
   return data as T
 }
 
