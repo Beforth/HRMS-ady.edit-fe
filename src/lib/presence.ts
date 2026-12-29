@@ -18,7 +18,7 @@ const tabId = () => {
 }
 
 /** What the "Who's Online" panel shows as the page: this page's heading, or the tab title. */
-const pageLabel = () => (document.querySelector('main h1')?.textContent || document.title.split(' | ')[0].split(' - ')[0]).trim().slice(0, 100)
+const pageLabel = () => (document.querySelector('main h1:not(.desk-greet)')?.textContent || document.title.split(' | ')[0].split(' - ')[0]).trim().slice(0, 100)
 
 /**
  * Tells the server this person is here (active / idle / away) so they show in "Who's Online" for others.
@@ -27,7 +27,7 @@ const pageLabel = () => (document.querySelector('main h1')?.textContent || docum
 export function usePresenceSignal() {
   useEffect(() => {
     const id = tabId()
-    let lastInput = Date.now(), lastSentAt = 0, lastState = '', lastDoing = ''
+    let lastInput = Date.now(), lastSentAt = 0, lastState = '', lastDoing = '', lastLabel = ''
     let typedAt = 0, savedAt = 0, typedOn = ''
     // only the fact that they typed or saved, never what
     const doing = () => {
@@ -37,13 +37,13 @@ export function usePresenceSignal() {
     }
     const state = () => (document.hidden ? 'away' : Date.now() - lastInput >= IDLE_AFTER_MS ? 'idle' : 'active')
     const send = (st: string) => {
-      lastSentAt = Date.now(); lastState = st; lastDoing = doing()
-      const payload = { type: 'presence', tab_id: id, state: st, page_label: pageLabel(), doing: lastDoing, idle_seconds: Math.round((Date.now() - lastInput) / 1000) }
+      lastSentAt = Date.now(); lastState = st; lastDoing = doing(); lastLabel = pageLabel()
+      const payload = { type: 'presence', tab_id: id, state: st, page_label: lastLabel, doing: lastDoing, idle_seconds: Math.round((Date.now() - lastInput) / 1000) }
       sendRealtime(payload) // socket down: onRealtimeOpen sends again when it is back
     }
     const tick = () => {
       const st = state()
-      if (st !== lastState || doing() !== lastDoing || Date.now() - lastSentAt >= (st === 'away' ? AWAY_EVERY_MS : VISIBLE_EVERY_MS)) send(st)
+      if (st !== lastState || doing() !== lastDoing || pageLabel() !== lastLabel || Date.now() - lastSentAt >= (st === 'away' ? AWAY_EVERY_MS : VISIBLE_EVERY_MS)) send(st)
     }
     const onInput = () => { lastInput = Date.now(); if (lastState === 'idle') tick() }
     const onType = (e: Event) => {
@@ -60,7 +60,7 @@ export function usePresenceSignal() {
     document.addEventListener('visibilitychange', onVisible)
     const off = onRealtimeOpen(() => send(state()))
     const first = setTimeout(() => { if (!lastSentAt) tick() }, 3000)
-    const every = setInterval(tick, 5000)
+    const every = setInterval(tick, 1000) // only sends on a change or a due heartbeat
     return () => {
       events.forEach((n) => document.removeEventListener(n, onInput, { capture: true }))
       document.removeEventListener('visibilitychange', onVisible)
