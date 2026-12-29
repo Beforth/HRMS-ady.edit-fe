@@ -7,6 +7,7 @@ import {
   ShieldIcon, UserIcon, UserPlusIcon, UsersIcon, WorkflowIcon,
 } from '@/components/ui/icons'
 import { Sidebar, SidebarContent, SidebarDivider, SidebarFooter, SidebarHeader, SidebarItem, useSidebar } from '@/components/ui/sidebar'
+import { StatusDot } from '@/components/ui/status-dot'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useMenuCounts } from '@/lib/menuCounts'
@@ -34,19 +35,19 @@ function useClock() {
   }
 }
 
-function Brand({ user, onWhatsNew }: { user: Me; onWhatsNew: () => void }) {
+function Brand({ user, unreadNotes, onWhatsNew }: { user: Me; unreadNotes: boolean; onWhatsNew: () => void }) {
   const { collapsed } = useSidebar()
   const apps = user.intranet_apps ?? []
   const name = <span className="text-[19px] font-bold tracking-tight">HRMS</span>
   const chip = (
     <Tooltip content="What's new">
-      <button type="button" onClick={onWhatsNew} className="rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary outline-none transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/40">{user.app_version}</button>
+      <button type="button" onClick={onWhatsNew} className="relative rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary outline-none transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/40">{user.app_version}{unreadNotes && <><StatusDot tone="info" className="absolute -right-1 -top-1 rounded-full ring-2 ring-background" /><span className="sr-only"> (new, not read yet)</span></>}</button>
     </Tooltip>
   )
   return (
-    <SidebarHeader className={`h-16 gap-2.5 py-0 ${collapsed ? 'justify-center px-1' : ''}`}>
+    <SidebarHeader className={collapsed ? 'flex-col justify-center gap-1.5 px-1 py-2.5' : 'h-16 gap-2.5 py-0'}>
       <a href="/" className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><img src="/static/aureole-logo.png" alt="Aureole" className={collapsed ? 'h-10 w-auto max-w-full object-contain' : 'h-10 w-auto'} /></a>
-      {!collapsed && (
+      {collapsed ? chip : (
         <>
           {apps.length > 0 ? (
             <DropdownMenu>
@@ -118,7 +119,7 @@ function UserCard({ user, logout }: { user: Me; logout: () => void }) {
   )
 }
 
-export function AppSidebar({ user, pathname, onWhatsNew, logout }: { user: Me; pathname: string; onWhatsNew: () => void; logout: () => void }) {
+export function AppSidebar({ user, pathname, unreadNotes, onWhatsNew, logout }: { user: Me; pathname: string; unreadNotes: boolean; onWhatsNew: () => void; logout: () => void }) {
   const counts = useMenuCounts()
   const isActive = makeIsActive(pathname)
   const groups = useMemo(() => visibleGroups(user), [user])
@@ -138,7 +139,7 @@ export function AppSidebar({ user, pathname, onWhatsNew, logout }: { user: Me; p
     canSee(leaf, user) ? <SidebarItem icon={icon} iconClass={tone} label={leaf.label} href={leaf.href} badge={count(leaf.href)} active={pathname === leaf.href || pathname.startsWith(leaf.href + '/')} /> : null
   return (
     <Sidebar>
-      <Brand user={user} onWhatsNew={onWhatsNew} />
+      <Brand user={user} unreadNotes={unreadNotes} onWhatsNew={onWhatsNew} />
       <SidebarContent>
         <SidebarItem icon={<HomeIcon />} iconClass="text-primary" label="Dashboard" href="/" active={pathname === '/'} />
         <Group k="employees" /><Group k="lifecycle" /><Group k="time" />

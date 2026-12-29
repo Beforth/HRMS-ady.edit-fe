@@ -1,6 +1,6 @@
 import { NotificationBell } from '@/components/NotificationBell'
 import { GlobalSearch } from '@/components/GlobalSearch'
-import { WhatsNew, firstVisitOfVersion } from '@/components/WhatsNew'
+import { WhatsNew, WhatsNewCard, markNotesRead, notesUnread } from '@/components/WhatsNew'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AppContent, AppShell, Topbar } from '@/components/ui/app-shell'
@@ -28,7 +28,7 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   const [notes, setNotes] = useState(false)
   const version = user?.app_version ?? ''
-  useEffect(() => { if (user?.password_set && firstVisitOfVersion(version)) setNotes(true) }, [user?.password_set, version])
+  const openNotes = () => { markNotesRead(version); setNotes(true) }
   useEffect(() => startRealtime(), []) // live bell + presence, like the classic pages
   usePresenceSignal()
   // The top bar has no line while the page is at the top; once the page scrolls under it, a thin line keeps the content from looking sliced.
@@ -62,7 +62,7 @@ export default function AppLayout() {
     <div className="contents" onClickCapture={onClickCapture}>
       <AppShell
         sidebar={
-          <AppSidebar user={user} pathname={pathname} onWhatsNew={() => setNotes(true)} logout={() => void logout().then(() => navigate('/login'))} />
+          <AppSidebar user={user} pathname={pathname} unreadNotes={notesUnread(version)} onWhatsNew={openNotes} logout={() => void logout().then(() => navigate('/login'))} />
         }
       >
         <Topbar>
@@ -108,6 +108,7 @@ export default function AppLayout() {
           <div className="mx-auto w-full max-w-[1680px]"><Breadcrumbs /><ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></div>
         </AppContent>
         {!user.password_set && <FirstTimePassword />}
+        {user.password_set && notesUnread(version) && <WhatsNewCard version={version} onOpen={openNotes} />}
         <WhatsNew open={notes} onClose={() => setNotes(false)} />
       </AppShell>
     </div>

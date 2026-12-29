@@ -2,14 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { CheckIcon, XIcon } from '@/components/ui/icons'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import { fmtDate } from '@/lib/format'
 
 interface Ver { version: string; date: string; html: string }
 
-/** Release notes, newest first, six at a time. The sidebar footer opens it; it also opens by itself once per version per browser. */
+/** Release notes, newest first, six at a time. Opened from the version number in the sidebar or from WhatsNewCard; it never opens by itself. */
 export function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [versions, setVersions] = useState<Ver[] | null>(null)
   const [more, setMore] = useState(false)
@@ -69,12 +71,49 @@ export function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void
   )
 }
 
-/** True the first time this browser sees this version (and remembers it). */
-export function firstVisitOfVersion(version: string): boolean {
-  if (!version) return false
-  const key = `hrms_whats_new_seen_${version}`
-  if (localStorage.getItem(key)) return false
-  Object.keys(localStorage).filter((k) => k.startsWith('hrms_whats_new_seen_') && k !== key).forEach((k) => localStorage.removeItem(k))
-  localStorage.setItem(key, '1')
-  return true
+const seenKey = (version: string) => `hrms_whats_new_seen_${version}` // the classic pages use the same key
+const cardKey = (version: string) => `hrms_whats_new_card_${version}`
+
+/** True until this browser has opened the notes of this version. */
+export const notesUnread = (version: string) => !!version && !localStorage.getItem(seenKey(version))
+
+export function markNotesRead(version: string) {
+  if (!version) return
+  Object.keys(localStorage).filter((k) => /^hrms_whats_new_(seen|card)_/.test(k) && !k.endsWith(`_${version}`)).forEach((k) => localStorage.removeItem(k))
+  localStorage.setItem(seenKey(version), '1')
+}
+
+/** v2.6.0 is a big release and gets the card; v2.6.1 is a small one and only gets the dot on the version number. */
+const isBigRelease = (version: string) => /^v?\d+\.\d+(\.0)?$/.test(version)
+
+/** Small card in the corner, once per big release per browser. It never blocks the page; "See all changes" opens the full notes. */
+export function WhatsNewCard({ version, onOpen }: { version: string; onOpen: () => void }) {
+  const [card, setCard] = useState<{ title: string; points: string[] } | null>(null)
+  useEffect(() => {
+    if (!isBigRelease(version) || localStorage.getItem(cardKey(version))) return
+    api<{ versions: Ver[] }>('/api/app/whats-new/?offset=0').then((r) => {
+      const v = r.versions.find((x) => x.version === version)
+      if (!v) return // notes not loaded on the server yet (seed_versions): try again on the next visit
+      const doc = new DOMParser().parseFromString(v.html, 'text/html')
+      const points = [...doc.querySelectorAll('li > strong:first-child')].slice(0, 3).map((e) => (e.textContent ?? '').trim().replace(/[.:]$/, ''))
+      localStorage.setItem(cardKey(version), '1')
+      setCard({ title: doc.querySelector('.wn-focus')?.textContent?.trim() || 'Improvements and fixes', points })
+    }).catch(() => { /* only a hint: the notes stay one click away in the sidebar */ })
+  }, [version])
+  if (!card) return null
+  return (
+    <Card role="region" aria-label="What's new" className="print-hide fixed bottom-4 right-4 z-20 w-80 max-w-[calc(100vw-2rem)] p-4 shadow-lg animate-rise motion-reduce:animate-none">
+      <div className="flex items-center justify-between gap-2">
+        <Badge variant="info">New in {version}</Badge>
+        <Button variant="ghost" size="icon" className="-mr-1.5 -mt-1.5 size-8" aria-label="Dismiss" onClick={() => setCard(null)}><XIcon className="size-4" /></Button>
+      </div>
+      <p className="mt-1 text-base font-semibold leading-snug tracking-tight">{card.title}</p>
+      {card.points.length > 0 && (
+        <ul className="mt-2.5 grid gap-1.5 text-[13px] text-muted-foreground">
+          {card.points.map((t) => <li key={t} className="flex gap-2"><CheckIcon className="mt-0.5 size-4 shrink-0 text-success" />{t}</li>)}
+        </ul>
+      )}
+      <Button size="sm" className="mt-4 w-full" onClick={() => { setCard(null); onOpen() }}>See all changes</Button>
+    </Card>
+  )
 }
