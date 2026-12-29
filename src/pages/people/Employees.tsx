@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/ui/app-shell'
 import { Alert } from '@/components/ui/alert'
+import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -21,7 +22,7 @@ import { toast } from '@/components/ui/toast'
 import EmployeeExport from './EmployeeExport'
 import SendOnboarding from './SendOnboarding'
 import ImportDialog from '@/components/ImportDialog'
-import { DownloadIcon, MailIcon, PrinterIcon, UploadIcon, EditIcon, EyeIcon, KeyIcon, PlusIcon, SearchIcon, TrashIcon, UserPlusIcon, UsersIcon } from '@/components/ui/icons'
+import { CopyIcon, PhoneIcon, DownloadIcon, MailIcon, PrinterIcon, UploadIcon, EditIcon, EyeIcon, KeyIcon, PlusIcon, SearchIcon, TrashIcon, UserPlusIcon, UsersIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
 import { PERM } from '@/nav'
 import { useAuth } from '@/auth/AuthProvider'
@@ -46,34 +47,77 @@ const ALL = '__all__'
 const tone = (s: string) => (s === 'active' ? 'success' : s === 'on_notice' ? 'warning' : 'default')
 const dash = <span className="text-muted-foreground">—</span>
 
-function DetailDialog({ id, onClose }: { id: number; onClose: () => void }) {
+const has = (v?: string) => !!v && v !== '-'
+
+function DetailDialog({ id, canEdit, onClose }: { id: number; canEdit: boolean; onClose: () => void }) {
   const [d, setD] = useState<Detail | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
     api<Detail>(`/api/app/employees/${id}/`).then(setD).catch((e) => setError(e instanceof Error ? e.message : 'Could not load.'))
   }, [id])
-  const line = (label: string, v?: string) => (
-    <div className="grid grid-cols-[9rem_1fr] gap-2 text-sm"><span className="text-muted-foreground">{label}</span><span className="break-words">{v && v !== '-' ? v : '—'}</span></div>
+  const copy = (v: string) => navigator.clipboard.writeText(v).then(() => toast.success('Copied'), () => toast.error('Could not copy.'))
+  const contact = (Icon: typeof MailIcon, label: string, v: string) => has(v) && (
+    <button type="button" onClick={() => copy(v)} title={`Copy ${label.toLowerCase()}`}
+      className="group flex w-full items-start gap-2.5 rounded-md p-1.5 text-left outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-ring/40">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1"><span className="block text-[11px] text-muted-foreground">{label}</span><span className="block break-all text-[13px]">{v}</span></span>
+      <CopyIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
+    </button>
+  )
+  const section = (title: string, fields: [string, string, boolean?][]) => (
+    <section className="rounded-lg border bg-card p-4">
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+        {fields.map(([label, v, wide]) => (
+          <div key={label} className={wide ? 'sm:col-span-2' : undefined}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="mt-0.5 whitespace-pre-line break-words text-sm font-medium">{has(v) ? v : dash}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{d?.full_name ?? 'Employee'}</DialogTitle>
-          <DialogDescription>{d ? `${d.emp_id !== '-' ? d.emp_id + ' · ' : ''}${d.designation !== '-' ? d.designation : 'No designation'} · ${d.status_display}` : ' '}</DialogDescription>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-y-auto p-0 sm:max-w-4xl md:overflow-hidden">
+        <DialogHeader className="border-b px-5 py-3.5">
+          <DialogTitle>Employee details</DialogTitle>
+          <DialogDescription className="sr-only">Profile, contact and personal information.</DialogDescription>
         </DialogHeader>
-        {error && <Alert variant="danger" title={error} />}
-        {!d && !error && <Skeleton className="h-48 w-full" />}
+        {error && <Alert variant="danger" title={error} className="m-5" />}
+        {!d && !error && <Skeleton className="m-5 h-80" />}
         {d && (
-          <div className="grid gap-1.5">
-            {line('Company', d.company)}{line('Department', d.department)}{line('Work team', d.work_team_display)}
-            {line('Date joined', d.date_joined)}{line('Date of birth', d.date_of_birth)}{line('Gender', d.gender)}{line('Marital status', d.marital_status)}{line('Blood group', d.blood_group)}
-            {line('Email', d.email)}{line('Company email', d.company_email)}{line('Personal email', d.personal_email)}
-            {line('Phone', d.phone_number)}{line('Alternate phone', d.phone_number_2)}{line('National ID', d.national_id)}
-            {line('Present address', d.present_address)}{line('Permanent address', d.permanent_address)}{line('Notes', d.notes)}
+          <div className="grid md:min-h-0 md:grid-cols-[17rem_1fr] md:grid-rows-[minmax(0,1fr)]">
+            <aside className="border-b bg-muted/50 p-4 md:overflow-y-auto md:border-b-0 md:border-r">
+              <div className="flex flex-col items-center gap-1.5 pb-4 text-center">
+                <Avatar name={d.full_name} size="xl" />
+                <p className="mt-1 text-lg font-semibold tracking-tight">{d.full_name}</p>
+                <p className="text-[13px] text-muted-foreground">{[d.designation, d.department].filter(has).join(' · ') || 'No designation'}</p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  <Badge variant={tone(d.status_display.toLowerCase().replace(/ /g, '_'))} dot>{d.status_display}</Badge>
+                  {has(d.emp_id) && <Badge variant="outline" className="font-mono">{d.emp_id}</Badge>}
+                </div>
+              </div>
+              <div className="grid gap-0.5 border-t pt-3">
+                {contact(MailIcon, 'Work email', d.company_email)}
+                {d.email !== d.company_email && contact(MailIcon, 'Login email', d.email)}
+                {contact(MailIcon, 'Personal email', d.personal_email)}
+                {contact(PhoneIcon, 'Phone', d.phone_number)}
+                {contact(PhoneIcon, 'Alternate phone', d.phone_number_2)}
+              </div>
+            </aside>
+            <div className="grid content-start gap-3 p-4 md:overflow-y-auto">
+              {section('Work', [['Company', d.company], ['Department', d.department], ['Work team', d.work_team_display], ['Date joined', d.date_joined]])}
+              {section('Personal', [['Date of birth', d.date_of_birth], ['Gender', d.gender], ['Marital status', d.marital_status], ['Blood group', d.blood_group], ['National ID', d.national_id, true]])}
+              {section('Address', [['Present', d.present_address, true], ['Permanent', d.permanent_address, true]])}
+              {has(d.notes) && section('Notes', [['Note', d.notes, true]])}
+            </div>
           </div>
         )}
-        <DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter>
+        <DialogFooter className="border-t px-5 py-3">
+          <Button variant="outline" asChild><a href={`/employees/${id}/print/`} target="_blank" rel="noreferrer"><PrinterIcon />Print</a></Button>
+          {canEdit && <Button asChild><Link to={`/employees/${id}/edit`}><EditIcon />Edit</Link></Button>}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )
@@ -266,7 +310,7 @@ export default function Employees() {
         ) : null}
       </Card>
       {action && <ActionDialog action={action} onClose={(changed) => { setAction(null); if (changed) { setPicked({}); load() } }} />}
-      {open !== null && <DetailDialog id={open} onClose={() => setOpen(null)} />}
+      {open !== null && <DetailDialog id={open} canEdit={canEdit} onClose={() => setOpen(null)} />}
       {exporting && <EmployeeExport filters={{ q: sp.get('q') ?? '', company: sp.get('company') ?? '', status, sort: sp.get('sort') || 'recent' }} onClose={() => setExporting(false)} />}
       {importing && <ImportDialog kind="employees" onClose={(done) => { setImporting(false); if (done) load() }} />}
       {sending && <SendOnboarding ids={pickedIds} names={Object.values(picked)} onClose={(sent) => { setSending(false); if (sent) setPicked({}) }} />}

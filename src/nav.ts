@@ -57,12 +57,17 @@ export interface NavLeaf {
   any?: string[]
   superOnly?: boolean
   forms?: boolean
+  /** Not in the menu (opened from a Settings card); still names the page's tab title and breadcrumbs. */
+  hidden?: boolean
 }
 export interface NavGroup {
   key: string
   label: string
   items: NavLeaf[]
 }
+
+/** Any one of these opens the Settings page: each is the code behind one of its cards. */
+export const SETTINGS = ['settings.view', 'settings.manage_templates', 'settings.manage_email', 'leave.settings', ...PERM.geofence, ...PERM.wifi, ...PERM.intranet, ...PERM.servers]
 
 export const NAV: NavGroup[] = [
   {
@@ -140,16 +145,16 @@ export const NAV: NavGroup[] = [
     key: 'admin',
     label: 'Admin',
     items: [
-      { label: 'Settings', href: '/settings', any: ['settings.view', ...PERM.geofence, ...PERM.wifi, 'settings.manage_templates', 'settings.manage_email', 'leave.settings'] },
-      { label: 'Geofencing', href: '/settings/geofence', any: [...PERM.geofence] },
-      { label: 'WiFi Access', href: '/settings/wifi', any: [...PERM.wifi] },
-      { label: 'Intranet App', href: '/intranet-apps', any: [...PERM.intranet] },
-      { label: 'Servers', href: '/servers', any: [...PERM.servers] },
+      { label: 'Settings', href: '/settings', any: SETTINGS },
+      { label: 'Geofencing', href: '/settings/geofence', any: [...PERM.geofence], hidden: true },
+      { label: 'WiFi Access', href: '/settings/wifi', any: [...PERM.wifi], hidden: true },
+      { label: 'Intranet App', href: '/intranet-apps', any: [...PERM.intranet], hidden: true },
+      { label: 'Servers', href: '/servers', any: [...PERM.servers], hidden: true },
       { label: 'Role Definitions', href: '/rbac/roles', superOnly: true },
       { label: 'User Roles', href: '/rbac/users', superOnly: true },
       { label: 'Permissions', href: '/rbac/permissions', superOnly: true },
       { label: 'Pending Requests', href: '/rbac/pending', any: ['rbac.approve_assignments'] },
-      { label: 'Numbering Series', href: '/numbering-series', superOnly: true },
+      { label: 'Numbering Series', href: '/numbering-series', superOnly: true, hidden: true },
       { label: 'Audit Logs', href: '/logs/audit', superOnly: true },
       { label: 'Attendance Logs', href: '/logs/machine', superOnly: true },
     ],
@@ -174,7 +179,7 @@ export function canSee(item: NavLeaf, user: Me): boolean {
 /** Groups with only the links this user may see; groups left empty are dropped. */
 export function visibleGroups(user: Me): NavGroup[] {
   // Only pages already rebuilt in React (`/...`) are listed, so nothing in this app leads to the old site.
-  return NAV.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, user)) })).filter((g) => g.items.length)
+  return NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.hidden && canSee(i, user)) })).filter((g) => g.items.length)
 }
 
 export type IconType = ComponentType<{ className?: string }>

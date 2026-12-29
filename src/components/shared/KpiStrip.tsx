@@ -14,9 +14,10 @@ const TEXT: Record<Tone, string> = {
 export function KpiStrip({ items, className }: { items: Kpi[]; className?: string }) {
   return (
     <div className={cn('mb-4 overflow-hidden rounded-xl border bg-card', className)}>
-      <div className={cn('-mb-px -ml-px grid grid-cols-2 sm:grid-cols-3', items.length % 4 === 0 ? '@4xl:grid-cols-4 print:grid-cols-4' : '@4xl:grid-cols-5 print:grid-cols-5')}>
+      {/* Flex, not a grid: the last row stretches, so 7 numbers never leave an empty hole. */}
+      <div className="-mb-px -ml-px flex flex-wrap">
         {items.map((k) => (
-          <div key={k.label} className="border-b border-l px-4 py-3">
+          <div key={k.label} className="grow basis-32 border-b border-l px-4 py-3">
             <div className="truncate text-xs font-medium text-muted-foreground">{k.label}</div>
             <div className={cn('mt-1 text-2xl font-semibold leading-none tabular-nums', TEXT[k.tone ?? 'neutral'])}>{k.value}</div>
             <div className="mt-1.5 min-h-4 truncate text-[11px] text-muted-foreground">{k.hint}</div>

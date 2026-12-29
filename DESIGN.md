@@ -214,7 +214,7 @@ Density variables (`data-density`):
 
 **Inputs.** 36px, radius 8, 12px padding, 14px text; focus = ring-coloured border + 3px ring at 15%. Textarea min 80px. Password has show/hide and optional 4-bar meter. `Field` = label (13px medium, red `*`) + control + hint or error (12px), 6px gaps.
 
-**Select.** Trigger as input; list max 288px, trigger width, radius 10. **Checkbox** 16px, radius 5. **Segmented** 28px items in a `secondary` track with a sliding pill. **FileInput** dashed drop area, default limit 10 MB.
+**Select.** Trigger as input; list max 288px, trigger width, radius 10. **Checkbox** 16px, radius 5. **Segmented** (all of them) 36px items in a white bordered track, radius 12, sliding solid-primary pill on the current one, grey on hover so it reads as clickable; icon + label where it helps (Settings). **FileInput** dashed drop area, default limit 10 MB.
 
 ## 7. Display
 
@@ -249,7 +249,15 @@ Density variables (`data-density`):
 
 **Forms** (`page-form.tsx`). Full width, radius 14, padding 20, `h1` 20px, ruled header and footer, buttons right.
 
-**Reports.** `ReportRail` 208px, sticky, shown from `@6xl`; filters, summary strip, table.
+**Reports.** `ReportRail` 240px card, sticky, shown from `@6xl`; filters, summary strip, table. `KpiStrip` items flex, so the last row never has a hole.
+
+**Menu pages** (Reports, Settings). Cards with a tinted icon tile and a chevron; hover is `primary-soft`. Group colours for reports live in `pages/reports/reportLook.tsx`.
+
+**Admin menu** holds people, access and logs only. Set-up pages (Geofencing, WiFi, Intranet Apps, Servers, Numbering) are Settings cards: keep their `nav.ts` entry with `hidden: true` for titles and breadcrumbs.
+
+**Detail popups** (employee, form answer). `Dialog` with a ruled header and footer and a scrolling body, so the list keeps its search, page and scroll.
+
+**What's new.** Version list on the left, the picked version on the right as plain headings and bullets, no boxes or rules.
 
 **Login.** Two-tone backdrop with drifting 320px and 384px blurred circles. Card max 1152px, radius 24; from 1024px two panes 6:5 (animation left, form right). Form max 384px, inputs 44px.
 

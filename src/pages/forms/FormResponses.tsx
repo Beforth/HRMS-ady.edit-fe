@@ -15,6 +15,7 @@ import { EditIcon, EyeIcon, TrashIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
 import { fmtDayTime } from '@/lib/format'
 import { msg } from './FormsList'
+import { ResponsePopup } from './ResponseView'
 
 interface L { form: { id: number; title: string }; columns: { id: string; label: string }[]; rows: { id: number; submitted_at: string; cells: (string | number)[] }[]; total: number; page: number; pages: number; can_edit: boolean; can_delete: boolean }
 
@@ -26,6 +27,7 @@ export default function FormResponses() {
   const [error, setError] = useState('')
   const [q, setQ] = useState(sp.get('q') ?? '')
   const [del, setDel] = useState<number | null>(null)
+  const [view, setView] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const qs = sp.toString()
   const load = useCallback(() => { api<L>(`/api/app/forms/${id}/responses/?${qs}`).then((r) => { setD(r); setError('') }).catch((e) => setError(msg(e))) }, [id, qs])
@@ -53,11 +55,11 @@ export default function FormResponses() {
           <div className="overflow-x-auto"><Table>
             <TableHeader><TableRow><TableHead>#</TableHead><TableHead>When</TableHead>{d.columns.map((c) => <TableHead key={c.id}>{c.label}</TableHead>)}<TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>{d.rows.map((r) => (
-              <TableRow key={r.id}>
+              <TableRow key={r.id} className="cursor-pointer" onClick={() => setView(r.id)}>
                 <TableCell>{r.id}</TableCell><TableCell className="whitespace-nowrap">{fmtDayTime(r.submitted_at)}</TableCell>
                 {r.cells.map((c, i) => <TableCell key={i} className="max-w-56 truncate">{String(c)}</TableCell>)}
-                <TableCell className="whitespace-nowrap text-right">
-                  <Button size="xs" variant="ghost" title="View" aria-label={`View answer ${r.id}`} onClick={() => nav(`/forms/${id}/responses/${r.id}`)}><EyeIcon /></Button>
+                <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
+                  <Button size="xs" variant="ghost" title="View" aria-label={`View answer ${r.id}`} onClick={() => setView(r.id)}><EyeIcon /></Button>
                   {d.can_edit && <Button size="xs" variant="ghost" title="Edit" aria-label={`Edit answer ${r.id}`} onClick={() => nav(`/forms/${id}/responses/${r.id}/edit`)}><EditIcon /></Button>}
                   {d.can_delete && <Button size="xs" variant="ghost" title="Delete" aria-label={`Delete answer ${r.id}`} onClick={() => setDel(r.id)}><TrashIcon /></Button>}
                 </TableCell>
@@ -67,6 +69,7 @@ export default function FormResponses() {
           <div className="border-t p-3"><Pagination page={d.page} pageCount={d.pages} onPageChange={(p) => set('page', String(p))} /></div>
         </Card>
       )}
+      {view !== null && <ResponsePopup rid={view} onClose={() => setView(null)} />}
       <Dialog open={del !== null} onOpenChange={(o) => { if (!o && !busy) setDel(null) }}>
         <DialogContent><DialogHeader><DialogTitle>Delete answer {del}?</DialogTitle><DialogDescription>This cannot be undone.</DialogDescription></DialogHeader>
           <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setDel(null)}>Cancel</Button><Button variant="destructive" disabled={busy} onClick={() => void remove()}>{busy ? 'Deleting…' : 'Delete'}</Button></DialogFooter></DialogContent>

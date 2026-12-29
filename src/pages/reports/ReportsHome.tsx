@@ -6,23 +6,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  BriefcaseIcon, CalendarDaysIcon, ClipboardListIcon, ClockIcon, SearchIcon, ShieldCheckIcon, UsersIcon, WalletIcon,
+  ChevronRightIcon, SearchIcon,
 } from '@/components/ui/icons'
 import { api } from '@/lib/api'
+import { FALLBACK, LOOK } from './reportLook'
 
 interface Group { name: string; items: { title: string; desc: string; href: string }[] }
-
-/** Each group has its own icon colour (whole class names for Tailwind). The icon sits in the group heading only; the rows are plain text. */
-const LOOK: Record<string, { icon: React.ReactNode; text: string }> = {
-  Attendance: { icon: <ClockIcon />, text: 'text-success' },
-  Leave: { icon: <CalendarDaysIcon />, text: 'text-info' },
-  'DSR and tasks': { icon: <ClipboardListIcon />, text: 'text-warning' },
-  Expenses: { icon: <WalletIcon />, text: 'text-primary' },
-  'People and exits': { icon: <UsersIcon />, text: 'text-violet-600 dark:text-violet-300' },
-  Hiring: { icon: <BriefcaseIcon />, text: 'text-cyan-600 dark:text-cyan-300' },
-  'Data quality and audit': { icon: <ShieldCheckIcon />, text: 'text-destructive' },
-}
-const FALLBACK = LOOK.Expenses
 
 export default function ReportsHome() {
   const [groups, setGroups] = useState<Group[] | null>(null)
@@ -41,19 +30,25 @@ export default function ReportsHome() {
       {error && <Alert variant="danger" title={error} />}
       {!groups && !error && <Skeleton className="h-64 w-full" />}
       {groups && shown.length === 0 && <EmptyState title="No reports match." />}
-      <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 2xl:grid-cols-3">
+      {/* Columns, not a grid: groups have 1 to 6 reports, and a grid would leave holes under the short ones. */}
+      <div className="gap-4 md:columns-2 2xl:columns-3">
         {shown.map((g) => {
           const look = LOOK[g.name] ?? FALLBACK
           return (
-            <section key={g.name} className="min-w-0">
-              <h2 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className={`[&_svg]:size-4 ${look.text}`}>{look.icon}</span>{g.name}
+            <section key={g.name} className="mb-4 break-inside-avoid overflow-hidden rounded-xl border bg-card">
+              <h2 className="flex items-center gap-3 border-b px-4 py-3 text-[15px] font-semibold">
+                <span className={`grid size-9 shrink-0 place-items-center rounded-lg bg-current/10 [&_svg]:size-[18px] ${look.text}`}>{look.icon}</span>
+                {g.name}
+                <span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{g.items.length} {g.items.length === 1 ? 'report' : 'reports'}</span>
               </h2>
-              <div>
+              <div className="divide-y">
                 {g.items.map((i) => (
-                  <Link key={i.href} to={i.href} className="-mx-2 block border-t px-2 py-3 outline-none transition-colors first:border-t-0 hover:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-ring">
-                    <div className="text-[14px] font-semibold leading-snug">{i.title}</div>
-                    <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{i.desc}</p>
+                  <Link key={i.href} to={i.href} className="group flex items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium leading-snug group-hover:text-primary">{i.title}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{i.desc}</span>
+                    </span>
+                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                   </Link>
                 ))}
               </div>

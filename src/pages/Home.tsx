@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/alert'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DonutChart } from '@/components/ui/charts'
 import { Input } from '@/components/ui/input'
@@ -12,7 +13,6 @@ import { toast } from '@/components/ui/toast'
 import { BuildingIcon, CakeIcon, CalendarCheckIcon, CalendarDaysIcon, CalendarIcon, CheckCircleIcon, ClipboardListIcon, ClockIcon, HourglassIcon, PlusIcon, UserCheckIcon, UsersIcon, XIcon } from '@/components/ui/icons'
 import { useAuth } from '@/auth/AuthProvider'
 import { api } from '@/lib/api'
-import { fmtDate } from '@/lib/format'
 import DeskHero from '@/pages/home/DeskHero'
 import { AreaChart, DateChip, Empty, OutcomeBadge, Panel, Ring, Row, StatCard, type Tone } from '@/components/shared'
 
@@ -29,7 +29,7 @@ interface Dash {
   me: { checkin: { in: string | null; out: string | null; late: boolean }; month_days_present: number; leave: { pending: number; approved: number; recent: LeaveRow[] }; dsr_tasks: { id: number; date: string; title: string }[]; dsr_tasks_count: number } | null
   team: { size: number; present_today?: number; rate?: number; pending_leaves?: number; recent_leaves?: LeaveRow[] } | null
   company: {
-    people?: { total: number; active: number; departments: number; designations: number; new_this_month: number; hiring: { label: string; value: number }[]; by_department: { label: string; value: number }[]; recent: { id: number; name: string; department: string; designation: string; joined: string | null }[] }
+    people?: { total: number; active: number; departments: number; designations: number; new_this_month: number; hiring: { label: string; value: number }[]; by_department: { label: string; value: number }[] }
     attendance?: { active: number; present: number; on_leave: number; not_marked: number; rate: number; late: { person: string; date: string }[] }
     leave?: { split: { pending: number; approved: number; rejected: number; cancelled: number }; waiting: LeaveRow[]; recent: LeaveRow[] }
     approvers?: { total: number; rows: { name: string; subtitle: string; pending: number; approved: number; rejected: number }[] }
@@ -183,12 +183,28 @@ export default function Home() {
 
       {team && (
         <Panel className="@2xl:col-span-2 @6xl:col-span-12" title="My Team" note="departments you manage">
-          <div className="grid gap-3 p-3 @md:grid-cols-3">
-            <StatCard label="People" value={team.size} icon={<UsersIcon />} tone="info" />
-            {team.present_today !== undefined && <StatCard label="Present today" value={team.present_today} hint={`${team.rate}% of the team`} icon={<UserCheckIcon />} tone="success" />}
-            {team.pending_leaves !== undefined && <StatCard label="Leave pending" value={team.pending_leaves} icon={<HourglassIcon />} tone="warning" to="/leave" />}
+          {/* attendance is the headline; the leave list sits beside it on wide screens */}
+          <div className="@container grid">
+            <div className="grid @3xl:grid-cols-[18rem_1fr]">
+              <div className="grid content-start gap-3 border-b bg-muted/40 p-4 @3xl:border-b-0 @3xl:border-r">
+                {team.present_today !== undefined ? (
+                  <>
+                    <p className="flex items-baseline gap-1.5"><b className="text-4xl font-semibold leading-none tabular-nums text-success">{team.present_today}</b><span className="text-sm text-muted-foreground">of {team.size} present today</span></p>
+                    <Progress value={team.rate ?? 0} tone="success" aria-label="Team present today" />
+                    <p className="text-xs tabular-nums text-muted-foreground">{team.rate}% of the team</p>
+                  </>
+                ) : (
+                  <p className="flex items-baseline gap-1.5"><b className="text-4xl font-semibold leading-none tabular-nums">{team.size}</b><span className="text-sm text-muted-foreground">{team.size === 1 ? 'person' : 'people'}</span></p>
+                )}
+                {team.pending_leaves !== undefined && (
+                  <Link to="/leave" className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40">
+                    <HourglassIcon className="size-4 text-warning" /><span className="flex-1">Leave pending</span><b className="tabular-nums">{team.pending_leaves}</b>
+                  </Link>
+                )}
+              </div>
+              <LeaveRows rows={team.recent_leaves ?? []} empty="No recent leave in your team" />
+            </div>
           </div>
-          {team.recent_leaves && team.recent_leaves.length > 0 && <div className="border-t"><LeaveRows rows={team.recent_leaves} empty="" /></div>}
         </Panel>
       )}
 
@@ -224,18 +240,9 @@ export default function Home() {
       {todos}
 
       {lv ? (
-        <Panel className="@2xl:col-span-2 @6xl:col-span-6" title={lv.waiting.length ? 'Waiting for you' : 'Recent Leave Applications'} to="/leave">{lv.waiting.length ? <WaitingNotes rows={lv.waiting} /> : <LeaveRows rows={lv.recent} empty="No leave requests yet" />}</Panel>
+        <Panel className={`@2xl:col-span-2 ${c?.approvers?.rows.length || att?.late.length ? '@6xl:col-span-6' : '@6xl:col-span-12'}`} title={lv.waiting.length ? 'Waiting for you' : 'Recent Leave Applications'} to="/leave">{lv.waiting.length ? <WaitingNotes rows={lv.waiting} /> : <LeaveRows rows={lv.recent} empty="No leave requests yet" />}</Panel>
       ) : me && me.leave.recent.length > 0 && (
         <Panel className="@2xl:col-span-2 @6xl:col-span-6" title="My Recent Leave" to="/leave"><LeaveRows rows={me.leave.recent} empty="" /></Panel>
-      )}
-      {ppl && (
-        <Panel className="@2xl:col-span-2 @6xl:col-span-6" title="Recent Employees" to="/employees">
-          {ppl.recent.length === 0 ? <Empty icon={<UsersIcon />} text="No new joiners yet" /> : (
-            <div className="grid gap-2 p-3">{ppl.recent.map((e) => (
-              <Row key={e.id} lead={<Avatar name={e.name} size="sm" />} title={e.name} sub={[e.department, e.designation].filter(Boolean).join(' · ')} trail={e.joined ? <Badge>{fmtDate(e.joined)}</Badge> : undefined} />
-            ))}</div>
-          )}
-        </Panel>
       )}
       {c?.approvers && c.approvers.rows.length > 0 && (
         <Panel className="@2xl:col-span-2 @6xl:col-span-6" title="Approver Summary" note={String(c.approvers.total)} to="/leave/balances">

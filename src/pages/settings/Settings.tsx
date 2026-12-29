@@ -16,7 +16,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
-import { DownloadIcon, EditIcon, MailIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
+import { Building2Icon, BuildingIcon, DatabaseIcon, DownloadIcon, EditIcon, MailIcon, PlusIcon, TrashIcon, UserMinusIcon, UsersIcon } from '@/components/ui/icons'
 import { useAuth } from '@/auth/AuthProvider'
 import { api } from '@/lib/api'
 
@@ -243,8 +243,8 @@ export default function Settings() {
   const { tab = 'company' } = useParams()
   const nav = useNavigate()
   const { can, user } = useAuth()
-  const tabs = [{ value: 'company', label: 'Company' }, { value: 'hr', label: 'HR' }, { value: 'companies', label: 'Companies' }, { value: 'resignation', label: 'Resignation' },
-    ...(can('settings.manage_email') ? [{ value: 'email', label: 'Email' }] : []), ...(user?.is_superuser ? [{ value: 'backup', label: 'Backup' }] : [])]
+  const tabs = [{ value: 'company', label: <><BuildingIcon />Company</> }, { value: 'hr', label: <><UsersIcon />HR</> }, { value: 'companies', label: <><Building2Icon />Companies</> }, { value: 'resignation', label: <><UserMinusIcon />Resignation</> },
+    ...(can('settings.manage_email') ? [{ value: 'email', label: <><MailIcon />Email</> }] : []), ...(user?.is_superuser ? [{ value: 'backup', label: <><DatabaseIcon />Backup</> }] : [])]
   const current = tabs.some((t) => t.value === tab) ? tab : 'company'
   return (
     <>

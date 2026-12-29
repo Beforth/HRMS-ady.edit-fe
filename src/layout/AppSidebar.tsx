@@ -10,7 +10,7 @@ import { Sidebar, SidebarContent, SidebarDivider, SidebarFooter, SidebarHeader, 
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useMenuCounts } from '@/lib/menuCounts'
-import { MENU_KEY, NAV_ICONS, REPORTS, SECTION_TONES, SUPPORT, canSee, visibleGroups, type NavGroup } from '@/nav'
+import { MENU_KEY, NAV_ICONS, REPORTS, SECTION_TONES, SUPPORT, canSee, visibleGroups, type NavGroup, SETTINGS } from '@/nav'
 import type { Me } from '@/auth/AuthProvider'
 
 const groupIcon: Record<string, React.ReactNode> = {
@@ -44,8 +44,8 @@ function Brand({ user, onWhatsNew }: { user: Me; onWhatsNew: () => void }) {
     </Tooltip>
   )
   return (
-    <SidebarHeader className="h-16 gap-2.5 py-0">
-      <a href="/" className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><img src="/static/aureole-logo.png" alt="Aureole" className="h-10 w-auto" /></a>
+    <SidebarHeader className={`h-16 gap-2.5 py-0 ${collapsed ? 'justify-center px-1' : ''}`}>
+      <a href="/" className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><img src="/static/aureole-logo.png" alt="Aureole" className={collapsed ? 'h-10 w-auto max-w-full object-contain' : 'h-10 w-auto'} /></a>
       {!collapsed && (
         <>
           {apps.length > 0 ? (
@@ -80,7 +80,7 @@ function UserCard({ user, logout }: { user: Me; logout: () => void }) {
   const { collapsed } = useSidebar()
   const navigate = useNavigate()
   const clock = useClock()
-  const canSettings = canSee({ label: '', href: '', any: ['settings.view', 'settings.manage_templates', 'settings.manage_email', 'leave.settings', 'settings.geofencing', 'settings.wifi_networks'] }, user)
+  const canSettings = canSee({ label: '', href: '', any: SETTINGS }, user)
   return (
     <SidebarFooter className="grid gap-2 p-3">
       <DropdownMenu>

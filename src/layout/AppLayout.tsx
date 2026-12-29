@@ -15,7 +15,7 @@ import { AddTaskMenu } from '@/components/AddTaskMenu'
 import { WhoIsOnline } from '@/components/WhoIsOnline'
 import { startRealtime } from '@/lib/realtime'
 import { usePresenceSignal } from '@/lib/presence'
-import { canSee, titleForPath } from '@/nav'
+import { canSee, titleForPath, SETTINGS } from '@/nav'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useAuth } from '@/auth/AuthProvider'
 import { AppSidebar } from './AppSidebar'
@@ -43,7 +43,7 @@ export default function AppLayout() {
   useEffect(() => { const t = titleForPath(pathname); document.title = t ? `${t} | HRMS` : 'HRMS' }, [pathname])
   useEffect(() => () => { document.title = 'HRMS' }, [])
   if (!user) return null
-  const canSettings = canSee({ label: '', href: '', any: ['settings.view', 'settings.manage_templates', 'settings.manage_email', 'leave.settings', 'settings.geofencing', 'settings.wifi_networks'] }, user)
+  const canSettings = canSee({ label: '', href: '', any: SETTINGS }, user)
   const iconBtn = 'hidden size-9 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 md:grid'
 
   // Links that point inside the React app move without a page reload; SERVER_PATH ones are loaded from Django.

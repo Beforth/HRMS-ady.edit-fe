@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -13,6 +15,7 @@ export function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void
   const [more, setMore] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [picked, setPicked] = useState(0)
   const load = useCallback(async (offset: number) => {
     setBusy(true)
     try {
@@ -21,25 +24,40 @@ export function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load the release notes.') } finally { setBusy(false) }
   }, [])
   useEffect(() => { if (open && versions === null) void load(0) }, [open, versions, load])
+  const v = versions?.[picked]
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent className="max-w-4xl gap-5 p-8">
-        <DialogHeader><DialogTitle className="text-2xl">What's new</DialogTitle><DialogDescription className="text-base">Newest first.</DialogDescription></DialogHeader>
-        <div className="max-h-[68vh] overflow-y-auto pr-3">
-          {versions === null && !error && <Skeleton className="h-48 w-full" />}
-          {error && <p className="text-base text-destructive">{error}</p>}
-          {versions?.length === 0 && <p className="text-base text-muted-foreground">No release notes yet.</p>}
-          {versions?.map((v) => (
-            <section key={v.version} className="border-t pt-6 first:border-0 first:pt-0 [&:not(:first-child)]:mt-7">
-              <div className="mb-3 flex items-baseline justify-between"><strong className="text-2xl">{v.version}</strong><span className="text-base text-muted-foreground">{v.date && fmtDate(v.date)}</span></div>
-              <div className="text-base leading-relaxed text-foreground/85
-                [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:uppercase [&_h3]:tracking-wider [&_h3]:text-primary
-                [&_h4]:mb-2 [&_h4]:mt-5 [&_h4]:flex [&_h4]:items-center [&_h4]:gap-2 [&_h4]:text-sm [&_h4]:font-bold [&_h4]:uppercase [&_h4]:tracking-wider [&_h4]:text-primary
-                [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-2 [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
-                [&_li]:mb-2.5 [&_p]:mb-2.5 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6"
-                dangerouslySetInnerHTML={{ __html: v.html }} />
-            </section>))}
-          {more && <div className="mt-5 text-center"><Button variant="outline" disabled={busy} onClick={() => void load(versions?.length ?? 0)}>{busy ? 'Loading…' : 'Show older versions'}</Button></div>}
+      <DialogContent className="flex h-[88vh] max-w-5xl flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="border-b px-6 py-4">
+          <DialogTitle className="text-2xl">What's new</DialogTitle>
+          <DialogDescription>Pick a version to see what changed.</DialogDescription>
+        </DialogHeader>
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+          {versions && versions.length > 0 && (
+            <nav aria-label="Versions" className="flex shrink-0 gap-1 overflow-auto bg-muted/50 p-3 sm:w-48 sm:flex-col">
+              {versions.map((x, i) => (
+                <button key={x.version} type="button" aria-current={i === picked ? 'true' : undefined} onClick={() => setPicked(i)}
+                  className={`shrink-0 rounded-lg px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring ${i === picked ? 'bg-primary-soft text-primary' : 'hover:bg-secondary'}`}>
+                  <span className="flex items-center gap-2 text-sm font-semibold tabular-nums">{x.version}{i === 0 && <Badge variant="success">Latest</Badge>}</span>
+                  <span className="block text-xs tabular-nums text-muted-foreground">{x.date && fmtDate(x.date)}</span>
+                </button>
+              ))}
+              {more && <Button variant="ghost" size="sm" className="shrink-0" disabled={busy} onClick={() => void load(versions.length)}>{busy ? 'Loading…' : 'Show older'}</Button>}
+            </nav>
+          )}
+          {/* key: a newly picked version starts at the top */}
+          <div key={v?.version} className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+            {versions === null && !error && <Skeleton className="h-48 w-full" />}
+            {error && <Alert variant="danger" title={error} />}
+            {versions?.length === 0 && <p className="text-sm text-muted-foreground">No release notes yet.</p>}
+            {v && <div className="text-[15px] leading-relaxed text-muted-foreground
+              [&>p:first-child]:text-xl [&>p:first-child]:font-semibold [&>p:first-child]:leading-snug [&>p:first-child]:tracking-tight [&>p:first-child]:text-foreground
+              [&_:is(h3,h4)]:mb-2 [&_:is(h3,h4)]:mt-7 [&_:is(h3,h4)]:flex [&_:is(h3,h4)]:items-center [&_:is(h3,h4)]:gap-2.5 [&_:is(h3,h4)]:text-base [&_:is(h3,h4)]:font-semibold [&_:is(h3,h4)]:text-foreground
+              [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-primary [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-2 [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
+              [&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:pl-[1.9rem] [&_li]:mb-1.5 [&_li]:marker:text-border [&_p]:mb-2
+              [&_strong]:font-semibold [&_strong]:text-foreground"
+              dangerouslySetInnerHTML={{ __html: v.html }} />}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

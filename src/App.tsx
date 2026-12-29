@@ -10,7 +10,7 @@ import JobApply from '@/pages/public/JobApply'
 import Onboarding from '@/pages/public/Onboarding'
 import NotFound from '@/pages/NotFound'
 import NoAccess from '@/pages/NoAccess'
-import { PERM } from '@/nav'
+import { PERM, SETTINGS } from '@/nav'
 import LeaveList from '@/pages/leave/LeaveList'
 import LeaveDetail from '@/pages/leave/LeaveDetail'
 import LeaveApply from '@/pages/leave/LeaveApply'
@@ -216,7 +216,7 @@ export default function App() {
         <Route path="rbac/pending" element={<Guard any={['rbac.approve_assignments']}><PendingRequests /></Guard>} />
         <Route path="numbering-series/new" element={<Guard superOnly><NumberingSeriesForm /></Guard>} />
         <Route path="numbering-series" element={<Guard superOnly><NumberingSeries /></Guard>} />
-        <Route path="settings" element={<Guard any={['settings.view', 'settings.geofencing', 'settings.wifi_networks', 'settings.manage_templates', 'settings.manage_email', 'leave.settings']}><SettingsHome /></Guard>} />
+        <Route path="settings" element={<Guard any={SETTINGS}><SettingsHome /></Guard>} />
         <Route path="settings/email-templates" element={<Guard any={['settings.manage_templates']}><EmailTemplates /></Guard>} />
         <Route path="settings/:tab" element={<Guard any={['settings.view']}><Settings /></Guard>} />
         <Route path="leave/settings" element={<Guard any={['leave.settings']}><LeaveSettings /></Guard>} />

@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { PlusIcon, SearchIcon, ShieldCheckIcon } from '@/components/ui/icons'
+import { BriefcaseIcon, Building2Icon, CalendarDaysIcon, ClipboardCheckIcon, ClipboardIcon, ClipboardListIcon, ClockIcon, CogIcon, GiftIcon, LayoutGridIcon, MegaphoneIcon,
+  PieChartIcon, PlusIcon, RadioIcon, SearchIcon, ServerIcon, ShieldCheckIcon, UserMinusIcon, UsersIcon, WalletIcon } from '@/components/ui/icons'
 import { usePager } from '@/components/shared'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,14 @@ const LEVEL = ['', 'View', 'Create', 'Edit', 'Delete', 'Admin']
 const nice = (c: string) => c.charAt(0).toUpperCase() + c.slice(1).replace(/_/g, ' ')
 const label = (p: Perm) => (p.category_label && p.category_label !== p.category ? p.category_label : nice(p.category))
 const ALL = '__all__'
+
+/** Rail icon by the first word of a group's name; anything new gets the shield. */
+const GROUP_ICONS: Record<string, typeof ClockIcon> = {
+  attendance: ClockIcon, dsr: ClipboardListIcon, employee: UsersIcon, expense: WalletIcon, forms: ClipboardIcon, holiday: GiftIcon, intranet: LayoutGridIcon,
+  leave: CalendarDaysIcon, marketing: MegaphoneIcon, onboarding: ClipboardCheckIcon, organization: Building2Icon, presence: RadioIcon, recruitment: BriefcaseIcon,
+  reports: PieChartIcon, resignation: UserMinusIcon, server: ServerIcon, service: CogIcon,
+}
+const groupIcon = (name: string) => GROUP_ICONS[name.split(' ')[0]!.toLowerCase()] ?? ShieldCheckIcon
 
 /** Side panel for one permission: what it is and where it is used. */
 function PermissionDrawer({ p, onClose }: { p: Perm; onClose: () => void }) {
@@ -79,13 +88,18 @@ export default function Permissions() {
       {error && <Alert variant="danger" title={error} className="mb-3" />}
       <div className="@container"><div className="flex gap-5">
         <nav aria-label="Permission groups" className="hidden w-56 shrink-0 @5xl:block">
-          <div className="sticky top-0 max-h-[calc(100vh-7rem)] overflow-y-auto">
-            {[['', 'All permissions', rows?.length ?? 0] as const, ...cats.map(([k, v]) => [k, v.label, v.n] as const)].map(([k, l, n]) => (
-              <button key={k || 'all'} type="button" aria-current={cat === k ? 'true' : undefined} onClick={() => setCat(k)}
-                className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring', cat === k ? 'bg-primary/10 font-semibold text-primary hover:bg-primary/10' : 'text-foreground/80')}>
-                <span className="flex-1 truncate">{l}</span><span className="text-xs tabular-nums text-muted-foreground">{n}</span>
-              </button>
-            ))}
+          <div className="sticky top-0 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl border bg-card p-2">
+            {[['', 'All permissions', rows?.length ?? 0] as const, ...cats.map(([k, v]) => [k, v.label, v.n] as const)].map(([k, l, n]) => {
+              const Icon = groupIcon(k ? l : '')
+              const on = cat === k
+              return (
+                <button key={k || 'all'} type="button" aria-current={on ? 'true' : undefined} onClick={() => setCat(k)}
+                  className={cn('flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring', on ? 'bg-primary-soft font-semibold text-primary' : 'text-foreground/80 hover:bg-secondary')}>
+                  <span className={cn('grid size-6 shrink-0 place-items-center rounded-md', on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}><Icon className="size-3.5" /></span>
+                  <span className="flex-1 truncate">{l}</span><span className="text-xs tabular-nums text-muted-foreground">{n}</span>
+                </button>
+              )
+            })}
           </div>
         </nav>
         <div className="min-w-0 flex-1">
@@ -102,11 +116,13 @@ export default function Permissions() {
               : rows && shown.length === 0 ? <div className="p-6"><EmptyState title="No permission matches." /></div> : rows && (
                 <>
                   <div className="overflow-x-auto"><Table>
-                    <TableHeader><TableRow><TableHead>Permission</TableHead><TableHead>Code</TableHead>{!cat && <TableHead>Group</TableHead>}<TableHead className="text-right">Roles</TableHead><TableHead className="text-right">People directly</TableHead></TableRow></TableHeader>
+                    <TableHeader><TableRow><TableHead>Permission</TableHead>{!cat && <TableHead>Group</TableHead>}<TableHead className="text-right">Roles</TableHead><TableHead className="text-right">People</TableHead></TableRow></TableHeader>
                     <TableBody>{shown.slice(pager.start, pager.end).map((p) => (
                       <TableRow key={p.id} className="cursor-pointer" tabIndex={0} title="Click for details" onClick={() => setOpen(p)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(p) }}>
-                        <TableCell className="max-w-md"><div className="font-medium">{p.name}</div>{p.description && <div className="truncate text-xs text-muted-foreground">{p.description}</div>}</TableCell>
-                        <TableCell><code className="text-[12px]">{p.code}</code></TableCell>
+                        <TableCell className="max-w-md">
+                          <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{p.name}</span><code className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{p.code}</code></div>
+                          {p.description && <div className="truncate text-xs text-muted-foreground">{p.description}</div>}
+                        </TableCell>
                         {!cat && <TableCell className="whitespace-nowrap text-muted-foreground">{label(p)}</TableCell>}
                         <TableCell className="text-right tabular-nums" title={p.roles?.map((r) => r.name).join(', ')}>{p.roles?.length ? <Badge variant="primary">{p.roles.length}</Badge> : <span className="text-muted-foreground">0</span>}</TableCell>
                         <TableCell className="text-right tabular-nums">{p.direct_users ? p.direct_users : <span className="text-muted-foreground">0</span>}</TableCell>
