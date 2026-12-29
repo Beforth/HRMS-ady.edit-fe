@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Avatar, type AvatarStatus } from '@/components/ui/avatar'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/dialog'
 import { RadioIcon, UserXIcon, UsersIcon } from '@/components/ui/icons'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip } from '@/components/ui/tooltip'
-import { api } from '@/lib/api'
+import { isFinal, openSocket } from '@/lib/socket'
 import { cn } from '@/lib/utils'
 
 interface Person { user_id: number; name: string; avatar_url: string | null; page_label: string; state: 'active' | 'idle' | 'away'; idle_seconds: number }
@@ -27,30 +27,28 @@ export function WhoIsOnline() {
   const [people, setPeople] = useState<Person[] | null>(null)
   const [shownAt, setShownAt] = useState(0)
   const [, tick] = useState(0)
-  const show = (list: Person[]) => { setPeople(list); setShownAt(Date.now()) }
-  const socketUp = useRef(false)
+  const [down, setDown] = useState<'' | 'reconnecting' | 'refused'>('')
 
   useEffect(() => {
     if (!open) return
-    let closed = false, ws: WebSocket | null = null, poll: ReturnType<typeof setInterval> | undefined, retry: ReturnType<typeof setTimeout> | undefined, tries = 0
-    const fetchOnce = () => api<{ users: Person[] }>('/api/presence/list/').then((r) => !closed && show(r.users)).catch(() => { /* keep the last list */ })
-    const startPolling = () => { if (!poll) { void fetchOnce(); poll = setInterval(() => void fetchOnce(), 8000) } }
-    const connect = () => {
-      ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/presence/`)
-      const s = ws
-      s.onopen = () => { tries = 0; socketUp.current = true; clearInterval(poll); poll = undefined }
-      s.onmessage = (e) => { try { const d = JSON.parse(e.data); if (d.type === 'presence_list') show(d.users ?? []) } catch { /* bad frame */ } }
-      s.onclose = () => {
-        socketUp.current = false
+    let closed = false, ws: WebSocket | null = null, retry: ReturnType<typeof setTimeout> | undefined, tries = 0
+    const again = () => { setPeople(null); setDown('reconnecting'); retry = setTimeout(() => void connect(), Math.min(1000 * 2 ** tries++, 30_000)) }
+    const connect = async () => {
+      let s: WebSocket
+      try { s = await openSocket('/ws/presence/') } catch { if (!closed) again(); return }
+      if (closed) { s.close(); return }
+      ws = s
+      s.onopen = () => { tries = 0; setDown('') }
+      s.onmessage = (e) => { try { const d = JSON.parse(e.data); if (d.type === 'presence_list') { setPeople(d.users ?? []); setShownAt(Date.now()); setDown('') } } catch { /* bad frame */ } }
+      s.onclose = (e) => {
         if (closed || ws !== s) return
-        startPolling()
-        retry = setTimeout(connect, Math.min(1000 * 2 ** tries++, 15_000))
+        if (isFinal(e.code)) { setPeople(null); setDown('refused') } else again()
       }
       s.onerror = () => s.close()
     }
-    startPolling(); connect()
-    const clock = setInterval(() => tick((n) => n + 1), 1000)
-    return () => { closed = true; clearInterval(poll); clearTimeout(retry); clearInterval(clock); const s = ws; ws = null; s?.close() }
+    void connect()
+    const clock = setInterval(() => tick((n) => n + 1), 1000) // only redraws "7m ago"
+    return () => { closed = true; clearTimeout(retry); clearInterval(clock); ws?.close(); setPeople(null); setDown('') }
   }, [open])
 
   const extra = Math.floor((Date.now() - shownAt) / 1000)
@@ -68,7 +66,8 @@ export function WhoIsOnline() {
             <SheetDescription>Everyone signed in right now, and the page they are on.</SheetDescription>
           </SheetHeader>
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {people === null && Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+            {down && <p role="status" className="py-12 text-center text-sm text-muted-foreground">{down === 'refused' ? 'You cannot see who is online.' : 'Reconnecting…'}</p>}
+            {!down && people === null && Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16 w-full" />)}
             {people?.length === 0 && (
               <div className="grid place-items-center gap-2 py-12 text-sm text-muted-foreground"><UserXIcon className="size-7 opacity-50" />No one else is online right now</div>
             )}

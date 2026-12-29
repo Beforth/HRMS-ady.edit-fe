@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { api } from '@/lib/api'
 import { onRealtimeOpen, sendRealtime } from '@/lib/realtime'
 
 const IDLE_AFTER_MS = 5 * 60_000
@@ -19,7 +18,7 @@ const pageLabel = () => (document.querySelector('main h1')?.textContent || docum
 
 /**
  * Tells the server this person is here (active / idle / away) so they show in "Who's Online" for others.
- * Same signal and timings as the classic site's presence.js; uses the socket when open, else a plain POST.
+ * Same signal and timings as the classic site's presence.js, over the socket only.
  */
 export function usePresenceSignal() {
   useEffect(() => {
@@ -29,7 +28,7 @@ export function usePresenceSignal() {
     const send = (st: string) => {
       lastSentAt = Date.now(); lastState = st
       const payload = { type: 'presence', tab_id: id, state: st, page_label: pageLabel(), idle_seconds: Math.round((Date.now() - lastInput) / 1000) }
-      if (!sendRealtime(payload)) void api('/api/presence/heartbeat/', { method: 'POST', body: payload }).catch(() => { /* best effort */ })
+      sendRealtime(payload) // socket down: onRealtimeOpen sends again when it is back
     }
     const tick = () => {
       const st = state()

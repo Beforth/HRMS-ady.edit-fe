@@ -11,6 +11,7 @@ import Onboarding from '@/pages/public/Onboarding'
 import NotFound from '@/pages/NotFound'
 import NoAccess from '@/pages/NoAccess'
 import { PERM, SETTINGS } from '@/nav'
+import SocketTest from '@/pages/admin/SocketTest'
 import LeaveList from '@/pages/leave/LeaveList'
 import LeaveDetail from '@/pages/leave/LeaveDetail'
 import LeaveApply from '@/pages/leave/LeaveApply'
@@ -211,6 +212,7 @@ export default function App() {
         <Route path="assets" element={<Guard any={['asset.view']}><AssetList /></Guard>} />
         <Route path="assets/new" element={<Guard any={['asset.create']}><AssetForm /></Guard>} />
         <Route path="assets/employee/:id" element={<Guard any={['asset.view']}><EmployeeAssets /></Guard>} />
+        <Route path="socket-test" element={<Guard superOnly><SocketTest /></Guard>} />
         <Route path="logs/audit" element={<Guard superOnly><AuditLogs /></Guard>} />
         <Route path="logs/machine" element={<Guard superOnly><MachineLogs /></Guard>} />
         <Route path="rbac/pending" element={<Guard any={['rbac.approve_assignments']}><PendingRequests /></Guard>} />
