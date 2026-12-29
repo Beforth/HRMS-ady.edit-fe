@@ -50,12 +50,17 @@ export function WhatsNew({ open, onClose }: { open: boolean; onClose: () => void
             {versions === null && !error && <Skeleton className="h-48 w-full" />}
             {error && <Alert variant="danger" title={error} />}
             {versions?.length === 0 && <p className="text-sm text-muted-foreground">No release notes yet.</p>}
+            {/* The notes arrive as HTML, so befui's Alert (callout), Table and Markdown (code) looks are applied by tag. */}
             {v && <div className="text-[15px] leading-relaxed text-muted-foreground
               [&>p:first-child]:text-xl [&>p:first-child]:font-semibold [&>p:first-child]:leading-snug [&>p:first-child]:tracking-tight [&>p:first-child]:text-foreground
               [&_:is(h3,h4)]:mb-2 [&_:is(h3,h4)]:mt-7 [&_:is(h3,h4)]:flex [&_:is(h3,h4)]:items-center [&_:is(h3,h4)]:gap-2.5 [&_:is(h3,h4)]:text-base [&_:is(h3,h4)]:font-semibold [&_:is(h3,h4)]:text-foreground
               [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-primary [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-2 [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
               [&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:pl-[1.9rem] [&_li]:mb-1.5 [&_li]:marker:text-border [&_p]:mb-2
-              [&_strong]:font-semibold [&_strong]:text-foreground"
+              [&_strong]:font-semibold [&_strong]:text-foreground
+              [&_blockquote]:my-4 [&_blockquote]:rounded-lg [&_blockquote]:border [&_blockquote]:border-info/20 [&_blockquote]:bg-info/5 [&_blockquote]:p-3.5
+              [&_table]:my-4 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-[13px] [&_tr]:border-b [&_tr:last-child]:border-0 [&_td]:px-4 [&_td]:py-3
+              [&_th]:h-9 [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wider
+              [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em]"
               dangerouslySetInnerHTML={{ __html: v.html }} />}
           </div>
         </div>

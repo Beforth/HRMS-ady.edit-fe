@@ -257,7 +257,7 @@ Density variables (`data-density`):
 
 **Detail popups** (employee, form answer). `Dialog` with a ruled header and footer and a scrolling body, so the list keeps its search, page and scroll.
 
-**What's new.** Version list on the left, the picked version on the right as plain headings and bullets, no boxes or rules.
+**What's new.** Version list on the left, the picked version on the right as plain headings and bullets. Only `>` callouts get a box (befui `Alert` info look); tables use the befui `Table` look.
 
 **Login.** Two-tone backdrop with drifting 320px and 384px blurred circles. Card max 1152px, radius 24; from 1024px two panes 6:5 (animation left, form right). Form max 384px, inputs 44px.
 
