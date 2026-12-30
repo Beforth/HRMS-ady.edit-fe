@@ -13,6 +13,8 @@ export interface LeaveRow {
   current_approver: string | null
   actionable: boolean
   approved_stage_count: number
+  /** who approved the latest level; missing on older backends */
+  approved_stage_by?: string | null
   // approved-history tab
   approved_by?: string
   approved_at?: string
