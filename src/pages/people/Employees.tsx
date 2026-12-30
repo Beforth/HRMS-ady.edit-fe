@@ -40,7 +40,7 @@ interface Detail {
   full_name: string; emp_id: string; email: string; company_email: string; personal_email: string; phone_number: string; phone_number_2: string
   department: string; designation: string; company: string; date_joined: string; date_of_birth: string; blood_group: string; gender: string
   marital_status: string; national_id: string; present_address: string; permanent_address: string; status_display: string
-  work_team_display: string; notes: string
+  work_team_display: string; notes: string; profile_picture: string | null
 }
 
 const ALL = '__all__'
@@ -90,7 +90,7 @@ function DetailDialog({ id, canEdit, onClose }: { id: number; canEdit: boolean; 
           <div className="grid md:min-h-0 md:grid-cols-[17rem_1fr] md:grid-rows-[minmax(0,1fr)]">
             <aside className="border-b bg-muted/50 p-4 md:overflow-y-auto md:border-b-0 md:border-r">
               <div className="flex flex-col items-center gap-1.5 pb-4 text-center">
-                <Avatar name={d.full_name} size="xl" />
+                <Avatar name={d.full_name} src={d.profile_picture ?? undefined} size="xl" />
                 <p className="mt-1 text-lg font-semibold tracking-tight">{d.full_name}</p>
                 <p className="text-[13px] text-muted-foreground">{[d.designation, d.department].filter(has).join(' · ') || 'No designation'}</p>
                 <div className="flex flex-wrap justify-center gap-1.5">
