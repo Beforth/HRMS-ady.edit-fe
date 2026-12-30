@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SidebarPref } from '@/components/SidebarPref'
 import {
-  Building2Icon, BuildingIcon, CalendarDaysIcon, ChevronRightIcon, DatabaseIcon, HashIcon, LayoutGridIcon, MailIcon, MailOpenIcon, MapPinIcon, ServerIcon, SettingsIcon, UserMinusIcon, WifiIcon,
+  Building2Icon, BuildingIcon, CalendarDaysIcon, ChevronRightIcon, DatabaseIcon, HashIcon, LayoutGridIcon, MailIcon, MailOpenIcon, MapPinIcon, ServerIcon, SettingsIcon, WebhookIcon, UserMinusIcon, WifiIcon,
 } from '@/components/ui/icons'
 import { api } from '@/lib/api'
 
@@ -15,7 +15,7 @@ const LOOK: Record<string, [typeof MailIcon, string]> = {
   company: [BuildingIcon, 'text-primary'], email: [MailIcon, 'text-info'], companies: [Building2Icon, 'text-primary'],
   resignation: [UserMinusIcon, 'text-destructive'], geofence: [MapPinIcon, 'text-success'], wifi: [WifiIcon, 'text-success'],
   leave: [CalendarDaysIcon, 'text-warning'], templates: [MailOpenIcon, 'text-info'], backup: [DatabaseIcon, 'text-warning'],
-  intranet: [LayoutGridIcon, 'text-primary'], servers: [ServerIcon, 'text-info'], numbering: [HashIcon, 'text-success'],
+  intranet: [LayoutGridIcon, 'text-primary'], servers: [ServerIcon, 'text-info'], numbering: [HashIcon, 'text-success'], webhooks: [WebhookIcon, 'text-primary'],
 }
 
 interface CardInfo { key: string; title: string; desc: string; href: string }

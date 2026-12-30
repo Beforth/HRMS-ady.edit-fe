@@ -53,6 +53,7 @@ import HolidayYearForm from '@/pages/holidays/HolidayYearForm'
 import WeeklyOffForm from '@/pages/holidays/WeeklyOffForm'
 import ServerForm from '@/pages/admin/ServerForm'
 import IntranetAppForm from '@/pages/admin/IntranetAppForm'
+import WebhookForm from '@/pages/admin/WebhookForm'
 import NumberingSeriesForm from '@/pages/admin/NumberingSeriesForm'
 import GeofenceForm from '@/pages/settings/GeofenceForm'
 import WifiForm from '@/pages/settings/WifiForm'
@@ -85,6 +86,7 @@ import WorkflowList from '@/pages/workflows/WorkflowList'
 import WorkflowForm from '@/pages/workflows/WorkflowForm'
 import WorkflowDetail from '@/pages/workflows/WorkflowDetail'
 import StepForm from '@/pages/workflows/StepForm'
+import Webhooks from '@/pages/admin/Webhooks'
 import NumberingSeries from '@/pages/admin/NumberingSeries'
 import Servers from '@/pages/admin/Servers'
 import Geofence from '@/pages/settings/Geofence'
@@ -216,6 +218,9 @@ export default function App() {
         <Route path="logs/audit" element={<Guard superOnly><AuditLogs /></Guard>} />
         <Route path="logs/machine" element={<Guard superOnly><MachineLogs /></Guard>} />
         <Route path="rbac/pending" element={<Guard any={['rbac.approve_assignments']}><PendingRequests /></Guard>} />
+        <Route path="webhooks/new" element={<Guard superOnly><WebhookForm /></Guard>} />
+        <Route path="webhooks/:id/edit" element={<Guard superOnly><WebhookForm /></Guard>} />
+        <Route path="webhooks" element={<Guard superOnly><Webhooks /></Guard>} />
         <Route path="numbering-series/new" element={<Guard superOnly><NumberingSeriesForm /></Guard>} />
         <Route path="numbering-series" element={<Guard superOnly><NumberingSeries /></Guard>} />
         <Route path="settings" element={<Guard any={SETTINGS}><SettingsHome /></Guard>} />

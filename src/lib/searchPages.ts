@@ -36,6 +36,7 @@ const EXTRA: Extra[] = [
   { group: 'Quick actions', label: 'Add WiFi network', href: '/settings/wifi/new', any: [...PERM.wifi], words: 'new create ssid' },
   { group: 'Quick actions', label: 'Add onboarding policy', href: '/onboarding/policies/new', any: ['onboarding_policy.create'], words: 'new create' },
   { group: 'Quick actions', label: 'Add email template', href: '/settings/email-templates/new', any: ['settings.manage_templates'], words: 'new create' },
+  { group: 'Quick actions', label: 'Add webhook app', href: '/webhooks/new', superOnly: true, words: 'new create marketing crm connect' },
   { group: 'Quick actions', label: 'Add numbering series', href: '/numbering-series/new', superOnly: true, words: 'new create' },
   { group: 'Quick actions', label: 'Add holiday year', href: '/holidays/years/new', any: ['holiday.manage_years'], words: 'new create' },
   { group: 'Quick actions', label: 'Add weekly off', href: '/holidays/weekly-offs/new', any: ['holiday.manage_weekly_offs'], words: 'new create' },

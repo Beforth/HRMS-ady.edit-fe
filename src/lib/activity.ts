@@ -11,7 +11,7 @@ const NOUNS: Record<string, string> = {
   'wifi-networks': 'WiFi network', 'attendance/records': 'attendance record', 'onboarding/policies': 'onboarding policy',
   'onboarding/submissions': 'onboarding submission', 'recruitment/openings': 'job opening', 'recruitment/applicants': 'applicant',
   holidays: 'holiday', 'holidays/years': 'holiday year', 'holidays/weekly-offs': 'weekly off', 'numbering-series': 'numbering series',
-  servers: 'server', 'intranet-apps': 'intranet app', leave: 'leave request', resignations: 'resignation', dsr: 'DSR',
+  webhooks: 'webhook', servers: 'server', 'intranet-apps': 'intranet app', leave: 'leave request', resignations: 'resignation', dsr: 'DSR',
   'daily-service-reports': 'DSR', 'dsr/expense': 'expense report', 'rbac/pending': 'permission request', 'rbac/batches': 'permission request',
 }
 
@@ -32,6 +32,7 @@ const SPECIAL: Record<string, string> = {
   'settings/company/save': 'Updated company settings', 'settings/hr/save': 'Updated HR settings', 'settings/leave/save': 'Updated leave settings',
   'settings/resignation/save': 'Updated resignation settings', 'settings/email/default': 'Changed the default email account', 'settings/email/test': 'Sent a test email',
   'geofence/switches': 'Updated geofencing settings', 'wifi-networks/switch': 'Updated WiFi settings', 'servers/access/save': 'Updated server access',
+  'webhooks/new-secret': 'Made a new webhook secret', 'webhooks/test': 'Tested a webhook', 'webhooks/messages/resend': 'Sent a webhook message again',
   'rbac/users/assign-role': 'Assigned a role', 'rbac/users/roles/remove': 'Removed a role from a person', 'rbac/users/permissions/request': 'Requested extra permissions',
   'onboarding/create-link': 'Created an onboarding link', 'onboarding/submissions/resend-welcome': 'Resent a welcome email',
   'resignations/schedule-interview': 'Scheduled an exit interview', 'resignations/handover': 'Updated a handover',

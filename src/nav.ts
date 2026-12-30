@@ -5,7 +5,7 @@ import {
   ClipboardCheckIcon, ClipboardIcon, ClipboardListIcon, ClockIcon, CoffeeIcon, CpuIcon, FilePlusIcon, FileTextIcon, FingerprintIcon, GaugeIcon, GiftIcon,
   GitBranchIcon, GlobeIcon, HashIcon, HistoryIcon, HourglassIcon, IdCardIcon, KeyIcon, LaptopIcon, LayersIcon, LayoutGridIcon, LifeBuoyIcon, ListChecksIcon,
   MapPinIcon, NetworkIcon, PieChartIcon, ScaleIcon, ServerIcon, SettingsIcon, ShieldCheckIcon, ShieldIcon, TargetIcon, UserCircleIcon, UserCogIcon,
-  UserMinusIcon, UsersIcon, WifiIcon, WorkflowIcon,
+  UserMinusIcon, UsersIcon, WebhookIcon, WifiIcon, WorkflowIcon,
 } from '@/components/ui/icons'
 
 /**
@@ -154,6 +154,7 @@ export const NAV: NavGroup[] = [
       { label: 'User Roles', href: '/rbac/users', superOnly: true },
       { label: 'Permissions', href: '/rbac/permissions', superOnly: true },
       { label: 'Pending Requests', href: '/rbac/pending', any: ['rbac.approve_assignments'] },
+      { label: 'Webhooks', href: '/webhooks', superOnly: true, hidden: true },
       { label: 'Numbering Series', href: '/numbering-series', superOnly: true, hidden: true },
       { label: 'Audit Logs', href: '/logs/audit', superOnly: true },
       { label: 'Attendance Logs', href: '/logs/machine', superOnly: true },
@@ -194,7 +195,7 @@ export const NAV_ICONS: Record<string, IconType> = {
   '/holidays/years': CalendarCheckIcon, '/holidays/weekly-offs': CoffeeIcon, '/holidays': GiftIcon,
   '/dsr/log': ClipboardListIcon, '/dsr/history': HistoryIcon, '/dsr/tracker': TargetIcon, '/forms': ClipboardIcon, '/workflows': WorkflowIcon,
   '/approvals/templates': ListChecksIcon, '/approvals/mapping': GitBranchIcon, '/approvals/mapped': LayersIcon,
-  '/settings': SettingsIcon, '/settings/geofence': MapPinIcon, '/settings/wifi': WifiIcon, '/intranet-apps': LayoutGridIcon, '/servers': ServerIcon,
+  '/settings': SettingsIcon, '/settings/geofence': MapPinIcon, '/settings/wifi': WifiIcon, '/intranet-apps': LayoutGridIcon, '/servers': ServerIcon, '/webhooks': WebhookIcon,
   '/rbac/roles': ShieldIcon, '/rbac/users': UserCogIcon, '/rbac/permissions': KeyIcon, '/rbac/pending': HourglassIcon, '/numbering-series': HashIcon,
   '/logs/audit': ShieldCheckIcon, '/logs/machine': CpuIcon, '/reports': PieChartIcon, '/tickets': LifeBuoyIcon, '/profile': UserCircleIcon,
   '/leave/settings': SettingsIcon, '/settings/email-templates': FileTextIcon, '/dsr': BarChartHorizontalIcon,
