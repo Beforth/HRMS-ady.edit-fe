@@ -21,7 +21,7 @@ import ImportDialog from '@/components/ImportDialog'
 import { api, download } from '@/lib/api'
 
 interface L {
-  rows: { id: number; name: string; emp_id: string; department: string; designation: string; count: number; types: string[] }[]
+  rows: { id: number; name: string; picture?: string | null; emp_id: string; department: string; designation: string; count: number; types: string[] }[]
   total: number; page: number; pages: number
   stats: { assets: number; employees: number }; by_type: { value: string; label: string; count: number }[]
   can_create: boolean; can_import: boolean; can_export: boolean; export_columns: { key: string; label: string }[]
@@ -70,7 +70,7 @@ export default function AssetList() {
             <TableHeader><TableRow><TableHead>Person</TableHead><TableHead>Department</TableHead><TableHead>Assets</TableHead><TableHead className="text-right">View</TableHead></TableRow></TableHeader>
             <TableBody>{d.rows.map((r) => (
               <TableRow key={r.id} className="cursor-pointer" onClick={() => nav(`/assets/employee/${r.id}`)}>
-                <TableCell><div className="flex items-center gap-3"><Avatar name={r.name} size="sm" /><div><div className="font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.emp_id}</div></div></div></TableCell>
+                <TableCell><div className="flex items-center gap-3"><Avatar name={r.name} src={r.picture ?? undefined} size="sm" /><div><div className="font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.emp_id}</div></div></div></TableCell>
                 <TableCell>{r.department || '—'}<div className="text-xs text-muted-foreground">{r.designation}</div></TableCell>
                 <TableCell><div className="flex flex-wrap items-center gap-1"><Badge variant="primary">{r.count}</Badge>{r.types.slice(0, 5).map((t, i) => <Badge key={i} variant="outline">{t}</Badge>)}{r.types.length > 5 && <span className="text-xs text-muted-foreground">+{r.types.length - 5}</span>}</div></TableCell>
                 <TableCell className="text-right"><Button size="xs" variant="ghost" title="View" aria-label={`View assets of ${r.name}`}><EyeIcon /></Button></TableCell>

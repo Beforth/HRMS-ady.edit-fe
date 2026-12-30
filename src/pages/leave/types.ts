@@ -2,7 +2,7 @@ export interface Choice { value: string; label: string }
 
 export interface LeaveRow {
   id: number
-  employee: { id: number; name: string; emp_id: string; department: string | null; email?: string }
+  employee: { id: number; name: string; emp_id: string; department: string | null; picture?: string | null; email?: string }
   leave_type: Choice
   concept: string
   applied_for: Choice

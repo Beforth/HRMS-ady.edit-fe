@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast'
 import { ClipboardCheckIcon, KeyIcon, TrashIcon, UserCogIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
 
-interface Row { id: number; user_id: number; name: string; username: string; email: string; role: { id: number; name: string; role_type: string } }
+interface Row { id: number; user_id: number; name: string; picture?: string | null; username: string; email: string; role: { id: number; name: string; role_type: string } }
 interface List { rows: Row[]; page: number; pages: number; total: number; roles: { id: number; name: string }[]; can_assign_roles: boolean; can_assign_permissions: boolean; can_approve: boolean }
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.')
 const ALL = '__all__'
@@ -63,7 +63,7 @@ export default function UserRoles() {
                 <TableHeader><TableRow><TableHead>Person</TableHead><TableHead>Role</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                 <TableBody>{d.rows.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell><div className="flex items-center gap-3"><Avatar name={r.name} size="sm" /><div><div className="font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.email || r.username}</div></div></div></TableCell>
+                    <TableCell><div className="flex items-center gap-3"><Avatar name={r.name} src={r.picture ?? undefined} size="sm" /><div><div className="font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.email || r.username}</div></div></div></TableCell>
                     <TableCell><Badge variant="primary">{r.role.name}</Badge></TableCell>
                     <TableCell className="whitespace-nowrap text-right">
                       {d.can_assign_roles && <Button size="xs" variant="ghost" title="Give a role" aria-label={`Change role of ${r.name}`} onClick={() => { setGive(r); setPick(''); setReason('') }}><UserCogIcon /></Button>}

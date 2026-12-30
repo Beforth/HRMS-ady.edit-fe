@@ -21,18 +21,18 @@ interface Home {
   attention: { leave_waiting: number | null; dsr_waiting: number | null; my_leaves_pending: number | null }
   tasks: { enabled: boolean; pending_count: number; items: { id: number; title: string; description: string; due_at: string | null; is_overdue: boolean; assigned_by: string | null }[] }
   holidays: { date: string; name: string; type: string }[]
-  birthdays: { id: number; name: string; date: string; days_until: number; is_today: boolean; designation?: string }[]
+  birthdays: { id: number; name: string; picture?: string | null; date: string; days_until: number; is_today: boolean; designation?: string }[]
   quote: string
 }
-interface LeaveRow { id: number; person: string | null; type: string; from: string; to: string; days: string; status: string; status_label: string }
+interface LeaveRow { id: number; person: string | null; picture?: string | null; type: string; from: string; to: string; days: string; status: string; status_label: string }
 interface Dash {
   me: { checkin: { in: string | null; out: string | null; late: boolean }; month_days_present: number; leave: { pending: number; approved: number; recent: LeaveRow[] }; dsr_tasks: { id: number; date: string; title: string }[]; dsr_tasks_count: number } | null
   team: { size: number; present_today?: number; rate?: number; pending_leaves?: number; recent_leaves?: LeaveRow[] } | null
   company: {
     people?: { total: number; active: number; departments: number; designations: number; new_this_month: number; hiring: { label: string; value: number }[]; by_department: { label: string; value: number }[] }
-    attendance?: { active: number; present: number; on_leave: number; not_marked: number; rate: number; late: { person: string; date: string }[] }
+    attendance?: { active: number; present: number; on_leave: number; not_marked: number; rate: number; late: { person: string; picture?: string | null; date: string }[] }
     leave?: { split: { pending: number; approved: number; rejected: number; cancelled: number }; waiting: LeaveRow[]; recent: LeaveRow[] }
-    approvers?: { total: number; rows: { name: string; subtitle: string; pending: number; approved: number; rejected: number }[] }
+    approvers?: { total: number; rows: { name: string; picture?: string | null; subtitle: string; pending: number; approved: number; rejected: number }[] }
   } | null
 }
 
@@ -45,7 +45,7 @@ function LeaveRows({ rows, empty }: { rows: LeaveRow[]; empty: string }) {
   if (rows.length === 0) return <Empty icon={<CheckCircleIcon />} text={empty} />
   return (
     <div className="grid gap-2 p-3">{rows.map((r) => (
-      <Row key={r.id} to={`/leave/${r.id}`} lead={<Avatar name={r.person ?? r.type} size="sm" />} title={r.person ?? r.type}
+      <Row key={r.id} to={`/leave/${r.id}`} lead={<Avatar name={r.person ?? r.type} src={r.picture ?? undefined} size="sm" />} title={r.person ?? r.type}
         sub={<>{r.person ? `${r.type} · ` : ''}{dayMonth(r.from)}{r.to !== r.from ? ` – ${dayMonth(r.to)}` : ''} ({r.days}d)</>} trail={<OutcomeBadge value={r.status} variant={tone(r.status)} dot label={r.status_label} />} />
     ))}</div>
   )
@@ -250,7 +250,7 @@ export default function Home() {
             <div className="mb-1 grid grid-cols-[1fr_repeat(3,2.5rem)] px-3 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"><span>Approver</span><span className="text-center text-warning">Pend</span><span className="text-center text-success">Appr</span><span className="text-center text-destructive">Rej</span></div>
             <div className="grid gap-2">{c.approvers.rows.map((r) => (
               <div key={r.name} className="grid grid-cols-[1fr_repeat(3,2.5rem)] items-center rounded-xl border bg-muted/40 px-3 py-2">
-                <span className="flex min-w-0 items-center gap-3"><Avatar name={r.name} size="sm" /><span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.name}</span><span className="block truncate text-xs text-muted-foreground">{r.subtitle}</span></span></span>
+                <span className="flex min-w-0 items-center gap-3"><Avatar name={r.name} src={r.picture ?? undefined} size="sm" /><span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.name}</span><span className="block truncate text-xs text-muted-foreground">{r.subtitle}</span></span></span>
                 <b className={`text-center text-sm tabular-nums ${r.pending ? 'text-warning' : 'text-muted-foreground/50'}`}>{r.pending}</b>
                 <b className={`text-center text-sm tabular-nums ${r.approved ? 'text-success' : 'text-muted-foreground/50'}`}>{r.approved}</b>
                 <b className={`text-center text-sm tabular-nums ${r.rejected ? 'text-destructive' : 'text-muted-foreground/50'}`}>{r.rejected}</b>
@@ -261,7 +261,7 @@ export default function Home() {
       )}
       {att && att.late.length > 0 && (
         <Panel className="@2xl:col-span-2 @6xl:col-span-6" title="Latest Late Arrivals" to="/attendance/records">
-          <div className="grid gap-2 p-3">{att.late.map((l, i) => <Row key={i} lead={<Avatar name={l.person} size="sm" />} title={l.person} trail={<Badge variant="warning">{dayMonth(l.date)}</Badge>} />)}</div>
+          <div className="grid gap-2 p-3">{att.late.map((l, i) => <Row key={i} lead={<Avatar name={l.person} src={l.picture ?? undefined} size="sm" />} title={l.person} trail={<Badge variant="warning">{dayMonth(l.date)}</Badge>} />)}</div>
         </Panel>
       )}
 
@@ -281,7 +281,7 @@ export default function Home() {
       <Panel className={lowerThree.length === 3 ? '@6xl:col-span-4' : '@6xl:col-span-6'} title="Upcoming Birthdays" note={new Date().toLocaleString('en-GB', { month: 'long' })}>
         {d.birthdays.length === 0 ? <Empty icon={<CakeIcon />} text="No more birthdays this month" /> : (
           <div className="grid gap-2 p-3">{d.birthdays.map((b) => (
-            <Row key={b.id} lead={<Avatar name={b.name} size="sm" />} title={b.name} sub={b.designation}
+            <Row key={b.id} lead={<Avatar name={b.name} src={b.picture ?? undefined} size="sm" />} title={b.name} sub={b.designation}
               trail={b.is_today ? <Badge variant="success">Today</Badge> : <Badge variant="danger"><CakeIcon /> {dayMonth(b.date)}</Badge>} />
           ))}</div>
         )}

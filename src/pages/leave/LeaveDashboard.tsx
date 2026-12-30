@@ -137,7 +137,7 @@ export default function LeaveDashboard() {
               <ul className="divide-y">
                 {data.on_leave_today.map((r) => (
                   <li key={r.id} className="flex items-center gap-3 px-4 py-3">
-                    <Avatar name={r.employee.name} size="sm" />
+                    <Avatar name={r.employee.name} src={r.employee.picture ?? undefined} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{r.employee.name}</div>
                       <div className="text-xs text-muted-foreground">{r.employee.department ?? 'General'}</div>

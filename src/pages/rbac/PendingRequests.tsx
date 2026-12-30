@@ -12,8 +12,8 @@ import { CheckCircleIcon, XCircleIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
 import { fmtDate } from '@/lib/format'
 
-interface Req { id: number; type: 'role' | 'permission'; target: { id: number; name: string }; role: string | null; permission: { code: string; name: string } | null; granted: boolean; reason: string; duration_days: number | null; expires_at: string | null; requested_by: string; requested_at: string }
-interface Batch { id: number; target: { id: number; name: string }; requested_by: string; reason: string; created_at: string; requests: Req[] }
+interface Req { id: number; type: 'role' | 'permission'; target: { id: number; name: string; picture?: string | null }; role: string | null; permission: { code: string; name: string } | null; granted: boolean; reason: string; duration_days: number | null; expires_at: string | null; requested_by: string; requested_at: string }
+interface Batch { id: number; target: { id: number; name: string; picture?: string | null }; requested_by: string; reason: string; created_at: string; requests: Req[] }
 interface D { batches: Batch[]; single: Req[] }
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.')
 
@@ -50,7 +50,7 @@ export default function PendingRequests() {
         {d?.batches.map((b) => (
           <Card key={b.id} className="overflow-hidden p-0">
             <header className="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-3">
-              <Avatar name={b.target.name} size="sm" /><div className="min-w-0"><div className="text-sm font-semibold">{b.target.name}</div><div className="text-xs text-muted-foreground">{b.requests.length} permission{b.requests.length === 1 ? '' : 's'} · asked by {b.requested_by} · {fmtDate(b.created_at)}</div></div>
+              <Avatar name={b.target.name} src={b.target.picture ?? undefined} size="sm" /><div className="min-w-0"><div className="text-sm font-semibold">{b.target.name}</div><div className="text-xs text-muted-foreground">{b.requests.length} permission{b.requests.length === 1 ? '' : 's'} · asked by {b.requested_by} · {fmtDate(b.created_at)}</div></div>
               <span className="ml-auto"><Buttons base={`/api/app/rbac/batches/${b.id}`} /></span>
             </header>
             {b.reason && <p className="border-b px-4 py-2 text-sm text-muted-foreground">“{b.reason}”</p>}
@@ -62,7 +62,7 @@ export default function PendingRequests() {
             <h2 className="border-b bg-muted/40 px-4 py-2.5 text-sm font-semibold">Single requests</h2>
             <ul className="divide-y">{d.single.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                <Avatar name={r.target.name} size="sm" /><div className="min-w-0 flex-1"><div className="font-medium">{r.target.name}</div><What r={r} />{r.reason && <div className="text-xs text-muted-foreground">“{r.reason}”</div>}<div className="text-xs text-muted-foreground">asked by {r.requested_by} · {fmtDate(r.requested_at)}</div></div>
+                <Avatar name={r.target.name} src={r.target.picture ?? undefined} size="sm" /><div className="min-w-0 flex-1"><div className="font-medium">{r.target.name}</div><What r={r} />{r.reason && <div className="text-xs text-muted-foreground">“{r.reason}”</div>}<div className="text-xs text-muted-foreground">asked by {r.requested_by} · {fmtDate(r.requested_at)}</div></div>
                 <Buttons base={`/api/app/rbac/pending/${r.id}`} />
               </li>
             ))}</ul>
