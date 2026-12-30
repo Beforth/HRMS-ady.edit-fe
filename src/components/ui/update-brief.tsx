@@ -49,7 +49,7 @@ export function UpdateBrief({ title = "What's new", description = 'Newest first'
   }, [canLoad, releases.length]); // once for each batch
 
   return (
-    <section aria-label={title} className={cn('flex max-h-[min(44rem,85vh)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border bg-card text-start', className)}>
+    <section aria-label={title} className={cn('flex max-h-[min(44rem,85vh)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border bg-card text-start', className)}>
       <header className="flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-8 sm:py-5">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
@@ -97,7 +97,7 @@ export function UpdateBrief({ title = "What's new", description = 'Newest first'
 export function UpdateBriefDialog({ open, onOpenChange, ...props }: Omit<UpdateBriefProps, 'onClose'> & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="max-w-2xl gap-0 border-0 bg-transparent p-0 shadow-none [&>button]:hidden">
+      <DialogContent aria-describedby={undefined} className="max-w-4xl gap-0 border-0 bg-transparent p-0 shadow-none [&>button]:hidden">
         <DialogTitle className="sr-only">{props.title ?? "What's new"}</DialogTitle>
         <UpdateBrief {...props} onClose={() => onOpenChange(false)} className={cn('shadow-xl', props.className)} />
       </DialogContent>

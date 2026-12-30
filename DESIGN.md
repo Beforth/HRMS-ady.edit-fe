@@ -257,7 +257,7 @@ Density variables (`data-density`):
 
 **Detail popups** (employee, form answer). `Dialog` with a ruled header and footer and a scrolling body, so the list keeps its search, page and scroll.
 
-**What's new.** One narrow column, newest first, older versions on scroll. Full spec, with sizes and how to reuse it in another app: section 10.
+**What's new.** One column, 896 px wide, newest first, older versions on scroll. Full spec, with sizes and how to reuse it in another app: section 10.
 
 **Login.** Two-tone backdrop with drifting 320px and 384px blurred circles. Card max 1152px, radius 24; from 1024px two panes 6:5 (animation left, form right). Form max 384px, inputs 44px.
 
@@ -308,7 +308,7 @@ What to look at, in order: version, dates, blue headings, bold starts. A person 
 
 | Part | Desktop | Phone (under 640) |
 |---|---|---|
-| Box width | 672 px (`max-w-2xl`) | screen minus 32 px |
+| Box width | 896 px (`max-w-4xl`) | screen minus 32 px |
 | Box height | up to 704 px or 85% of the screen, whichever is smaller | same rule |
 | Radius, border | 16 px, 1 px `border` | same |
 | Header padding | 20 × 32 px | 16 × 20 px |
@@ -419,7 +419,7 @@ HRMS path: `CHANGELOG.md` → `manage.py seed_versions` → `Version` table → 
 
 ### 10.11 Reuse it in another app (Marketing)
 
-1. Copy `update-brief.tsx` and `changelog.tsx` **from this repo**: ours has small edits (a `children` slot for loading and errors, safe list keys) that a fresh `befui add` would not have. They need `cn`, an `XIcon`, and Radix `Dialog`, `DialogContent` and `DialogTitle` next to them.
+1. Copy `update-brief.tsx` and `changelog.tsx` **from this repo**: ours has small edits (896 px wide instead of 672, a `children` slot for loading and errors, safe list keys) that a fresh `befui add` would not have. They need `cn`, an `XIcon`, and Radix `Dialog`, `DialogContent` and `DialogTitle` next to them.
 2. Marketing keeps components in `components/ui` at the root, not `src/`. The befui CLI writes to `src/`, so copy by hand there.
 3. The colour tokens in 10.5 must exist. Marketing's `index.css` already has the same values.
 4. Copy `releaseNotes.ts` only if that server also sends HTML. If it can send the data in 10.10, pass it straight in.
