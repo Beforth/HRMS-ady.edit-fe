@@ -23,7 +23,7 @@ function ago(state: Person['state'], secs: number) {
   return state === 'away' ? `Away ${t}` : state === 'idle' ? `Idle ${t}` : secs < 60 ? `${secs}s ago` : `${m}m ago`
 }
 
-/** Top-bar icon that opens a side panel of everyone online now, with the page they are on (same as the classic "Who's Online"). */
+/** Top-bar icon that opens a side panel of everyone online now, with what they are doing or the page they are on. */
 export function WhoIsOnline() {
   const [open, setOpen] = useState(false)
   const [people, setPeople] = useState<Person[] | null>(null)
@@ -65,7 +65,7 @@ export function WhoIsOnline() {
         <SheetContent className="gap-0 p-0">
           <SheetHeader className="border-b px-5 py-4">
             <SheetTitle className="flex items-center gap-2"><UsersIcon className="size-4 text-primary" /> Who's Online{people && people.length > 0 && <span className="text-sm font-normal text-muted-foreground">({people.length})</span>}</SheetTitle>
-            <SheetDescription>Everyone signed in right now, and the page they are on.</SheetDescription>
+            <SheetDescription>Everyone signed in right now, and what they are doing.</SheetDescription>
           </SheetHeader>
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
             {down && <p role="status" className="py-12 text-center text-sm text-muted-foreground">{down === 'refused' ? 'You cannot see who is online.' : 'Reconnecting…'}</p>}

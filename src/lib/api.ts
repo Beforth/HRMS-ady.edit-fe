@@ -1,6 +1,8 @@
 // One place that talks to Django. Same address as the classic site, so the login cookie is shared.
 
+/** Sent after every successful save or export, for "Who's Online". */
 export const SAVED = 'app:saved'
+export interface SavedDetail { path: string; body: unknown }
 
 export class ApiError extends Error {
   status: number
@@ -46,7 +48,7 @@ export async function api<T = unknown>(
     const text = typeof e === 'string' ? e : typeof e?.message === 'string' ? e.message : typeof data?.detail === 'string' ? data.detail : ''
     throw new ApiError(text || `Something went wrong (${res.status}).`, res.status)
   }
-  if (method !== 'GET' && !/ws-ticket|notification/.test(path)) window.dispatchEvent(new Event(SAVED)) // for "Who's Online"
+  if (method !== 'GET') window.dispatchEvent(new CustomEvent<SavedDetail>(SAVED, { detail: { path, body: opts.form ?? opts.body } }))
   return data as T
 }
 
@@ -56,6 +58,7 @@ export async function download(path: string, form: URLSearchParams, fallbackName
   const res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': cookie('csrftoken') ?? '' }, body: form })
   const type = res.headers.get('Content-Type') ?? ''
   if (!res.ok || type.includes('text/html')) throw new ApiError('The file could not be created. Check you may export, then try again.', res.status)
+  window.dispatchEvent(new CustomEvent<SavedDetail>(SAVED, { detail: { path, body: undefined } }))
   const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName
   const url = URL.createObjectURL(await res.blob())
   const a = Object.assign(document.createElement('a'), { href: url, download: name })
