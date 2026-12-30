@@ -257,7 +257,7 @@ Density variables (`data-density`):
 
 **Detail popups** (employee, form answer). `Dialog` with a ruled header and footer and a scrolling body, so the list keeps its search, page and scroll.
 
-**What's new.** Version list on the left, the picked version on the right as plain headings and bullets. Only `>` callouts get a box (befui `Alert` info look); tables use the befui `Table` look. It never opens by itself: a big release (`x.y.0`) shows `WhatsNewCard` once in the bottom right corner, and every release puts a `StatusDot` on the sidebar version number until the notes are opened.
+**What's new.** One narrow column, newest first, older versions on scroll. Full spec, with sizes and how to reuse it in another app: section 10.
 
 **Login.** Two-tone backdrop with drifting 320px and 384px blurred circles. Card max 1152px, radius 24; from 1024px two panes 6:5 (animation left, form right). Form max 384px, inputs 44px.
 
@@ -266,3 +266,192 @@ Density variables (`data-density`):
 ## 9. Breakpoints
 
 `sm` 640, `md` 768 (top bar icons), `lg` 1024 (sidebar), `xl` 1280 (multi-column, sticky header, peek padding), 1440 (sidebar opens by default), content cap 1680. Container queries: `@md` 448, `@2xl` 672, `@4xl` 896, `@6xl` 1152.
+
+## 10. What's New box (full spec, reusable)
+
+The popup that tells people what changed, the small card that points to it, and the dot that says there is something unread. Written so another BeForth app (Marketing first) can build the same thing without opening this repo. Sizes were measured in the browser at 1280 px and 390 px.
+
+### 10.1 Pieces
+
+| Piece | File | Job |
+|---|---|---|
+| Box | `components/ui/update-brief.tsx` (befui `update-brief`) | `UpdateBriefDialog` (popup) and `UpdateBrief` (panel). Only draws; knows nothing about the server |
+| Text helper | `components/ui/changelog.tsx` (befui) | `ChangelogText`: `code` between backticks, bold "Label:" at the start |
+| Converter | `lib/releaseNotes.ts` | `toUpdate()` turns server HTML into the box's data; `releaseDates()` writes the date or span |
+| Wiring | `components/WhatsNew.tsx` | Loading, paging, errors, corner card, read/unread |
+| Entry point | version chip in `layout/AppSidebar.tsx` | Opens the box; carries the unread dot |
+
+### 10.2 Anatomy
+
+```
+┌──────────────────────────────────────────────┐
+│ What's new                                ✕  │  header, never scrolls
+│ Newest first                                 │
+├──────────────────────────────────────────────┤
+│ v2.6.0              24 – 30 December 2026    │  version bar, sticks while you read it
+│ A whole new look for the site (beta)         │  one-line summary
+│                                              │
+│ ▦ The new look (beta)                        │  section: icon + blue heading
+│ ┌──────────────────────────────────────────┐ │
+│ │ The one thing to know first.             │ │  note (optional), tinted
+│ └──────────────────────────────────────────┘ │
+│ • Search anything. One search box at the top │  point: bold start + plain words
+│ • Live updates. The bell changes by itself   │
+├──────────────────────────────────────────────┤
+│ v2.5.2                    18 December 2026   │  next version, loaded on scroll
+└──────────────────────────────────────────────┘
+```
+
+What to look at, in order: version, dates, blue headings, bold starts. A person who reads only the bold words must still get the news.
+
+### 10.3 Sizes
+
+| Part | Desktop | Phone (under 640) |
+|---|---|---|
+| Box width | 672 px (`max-w-2xl`) | screen minus 32 px |
+| Box height | up to 704 px or 85% of the screen, whichever is smaller | same rule |
+| Radius, border | 16 px, 1 px `border` | same |
+| Header padding | 20 × 32 px | 16 × 20 px |
+| Version bar padding | 20 top, 32 sides, 8 bottom | 20, 20, 8 |
+| Text side padding | 32 px | 20 px |
+| Between sections | 28 px | same |
+| Heading to note or list | 12 px | same |
+| Between points | 12 px | same |
+| List indent | 20 px, plus 4 px before the text | same |
+| Note padding, radius | 12 × 16 px, 10 px | same |
+| Under each version | 32 px, then a 1 px line (none after the last) | same |
+| Close button | 36 × 36 px, 20 px icon | same |
+| Section icon | 20 px, 10 px gap to the heading | same |
+
+### 10.4 Type (Outfit everywhere)
+
+| Text | Size / line | Weight | Colour |
+|---|---|---|---|
+| "What's new" | 20 / 28 | 600, tracking -0.025em | `foreground` |
+| "Newest first" | 14 / 20 | 400 | `muted-foreground` |
+| Version | 24 / 32 | 600, tracking -0.025em | `foreground` |
+| Date or span | 14 / 20 | 400 | `muted-foreground` |
+| Summary | 16 / 24 | 400 | `muted-foreground` |
+| Section heading | 16 / 24 | 600 | `primary` |
+| Note | 15 / 24.4 | 400, bold start 600 | `foreground` |
+| Point | 15 / 24.4 | 400 | `muted-foreground` |
+| Bold start of a point | 15 / 24.4 | 600 | `foreground` |
+| Code | 0.86em JetBrains Mono on `secondary` | 400 | inherits |
+
+Sentence case. No uppercase headings, no emojis, no italics.
+
+### 10.5 Colour
+
+| Token | Used for | Light | Dark |
+|---|---|---|---|
+| `card` | box and sticky bar | `#ffffff` | `#0f1218` |
+| `border` | outline, header line, line between versions | `#e6dfd0` | `#1f2430` |
+| `foreground` | titles, version, bold starts | `#1f1a14` | `#e6e9ef` |
+| `muted-foreground` | dates, summary, points; bullets at 60% | `#6a6150` | `#8b94a5` |
+| `primary` | section headings and icons | `#2563eb` | `#3b82f6` |
+| `primary` at 5% | note background | tint | tint |
+| `secondary` | close button hover, code background | `#f3eee3` | `#171b23` |
+| `ring` | keyboard focus | `#3b82f6` | `#3b82f6` |
+
+One accent only, blue. No gradients, no coloured badge per kind of change, no left stripe on the note.
+
+### 10.6 Behaviour
+
+- **Opens** from the version chip or the corner card. **It never opens by itself.**
+- **Closes** with the X, Esc or a click outside. Focus goes in on open and back on close (Radix Dialog).
+- **Scrolls inside the box.** The header stays; each version bar sticks until the next one pushes it away.
+- **Older versions** load 6 at a time, 200 px before the end. While more exist the last line reads "Loading older versions".
+- **First load:** one 192 px skeleton block. **Error:** red `Alert` with the reason and a "Try again" button; versions already shown stay. **Nothing yet:** "No release notes yet."
+- **Motion:** the popup scales from 97% with a fade, the card rises 10 px. The card stays still when the person asks for reduced motion.
+- **Phone:** same layout, tighter padding, nothing scrolls sideways; wide tables scroll inside themselves.
+
+### 10.7 Corner card and unread dot
+
+- **Card:** 320 px wide (never wider than the screen minus 32), 16 px from the bottom right, padding 16, radius 14, `shadow-lg`, `z-20`, not printed. From top: badge "New in v2.6.0" (`info`) with a dismiss X, title 16/600, dates 12 px muted, up to 3 points at 13 px with a green tick, full-width small button "See all changes".
+- **When:** once per browser, only for a big release (`x.y.0`), and not while the person still has to set their first password. It does not block the page.
+- **Dot:** blue `StatusDot` on the version chip for every release until the box is opened, plus hidden text "(new, not read yet)" for screen readers.
+- **Remembered in `localStorage`:** `hrms_whats_new_seen_<version>` and `hrms_whats_new_card_<version>`; keys of older versions are removed. Another app must use its own prefix (`mkt_…`).
+- Changing the notes of a version people have already opened does **not** bring the dot back. Use a new version number for news everyone should see.
+
+### 10.8 Dates
+
+| Release | Heading in `CHANGELOG.md` | Shown |
+|---|---|---|
+| One day | `## v2.5.2 – 2026-12-18 · Title` | 18 December 2026 |
+| Same month | `## v2.6.0 – 2026-12-24 to 2026-12-30 · Title` | 24 – 30 December 2026 |
+| Two months | `… – 2026-11-28 to 2026-12-03 · …` | 28 November – 3 December 2026 |
+| Two years | `… – 2026-12-28 to 2027-01-04 · …` | 28 December 2026 – 4 January 2027 |
+
+Month in words, never `24/12/2026`. Several days of work on one thing is one entry with a span, not one entry a day.
+
+### 10.9 Writing the notes
+
+```md
+## v2.6.0 – 2026-12-24 to 2026-12-30 · A whole new look for the site (beta)
+
+### Who's Online
+> **One thing to know first.** Optional, at most one per section.
+- **See what people are doing.** It says "Creating a department", not only the page.
+```
+
+1. Say what the person can now do, not what was built. No file names, no "refactored".
+2. One idea per point: a bold start of 2 to 6 words with a full stop, then one or two short sentences.
+3. Name sections after places in the app (Leave, Reports). "Fixes" goes last.
+4. Leave out hosting, build and developer changes.
+5. If who can see it matters, say so ("superadmin only").
+6. Separator is ` · ` before the title and ` – ` before the date; the seed command reads them.
+
+### 10.10 Data
+
+```ts
+interface UpdateRelease { version: string; date: string; title?: string; sections: UpdateSection[] }
+interface UpdateSection { icon?: ReactNode; title: string; note?: ReactNode; items?: { title: string; text?: string }[] }
+```
+
+HRMS path: `CHANGELOG.md` → `manage.py seed_versions` → `Version` table → `GET /api/app/whats-new/?offset=0` → `toUpdate()` → box. The API sends:
+
+```json
+{ "ok": true, "has_more": true, "versions": [
+  { "version": "v2.6.0", "date_from": "2026-12-24", "date": "2026-12-30", "html": "<p class=\"wn-focus\">…</p><h4>…</h4><ul>…</ul>" } ] }
+```
+
+`date` is the last day; `date_from` is empty for a one-day release. The HTML is escaped on the server before the box shows it. Never pass text typed by users through this path.
+
+### 10.11 Reuse it in another app (Marketing)
+
+1. Copy `update-brief.tsx` and `changelog.tsx` **from this repo**: ours has small edits (a `children` slot for loading and errors, safe list keys) that a fresh `befui add` would not have. They need `cn`, an `XIcon`, and Radix `Dialog`, `DialogContent` and `DialogTitle` next to them.
+2. Marketing keeps components in `components/ui` at the root, not `src/`. The befui CLI writes to `src/`, so copy by hand there.
+3. The colour tokens in 10.5 must exist. Marketing's `index.css` already has the same values.
+4. Copy `releaseNotes.ts` only if that server also sends HTML. If it can send the data in 10.10, pass it straight in.
+5. Use it:
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<button onClick={() => setOpen(true)}>v1.4.0</button>
+<UpdateBriefDialog
+  open={open}
+  onOpenChange={setOpen}
+  releases={releases}                        // newest first
+  onMore={hasMore ? loadOlder : undefined}   // leave out when there are no more
+/>
+```
+
+6. Change the `localStorage` prefix (10.7).
+7. No React on the page? befui has the same box as `<bef-update-brief>` and `<bef-update-brief-dialog>`.
+
+### 10.12 Check before shipping
+
+- [ ] 390, 768 and 1280 px: nothing scrolls sideways, header and version bar stay put
+- [ ] A span and a single date both read correctly
+- [ ] Scroll to the very first version: every one loads, none says "Invalid Date"
+- [ ] Turn the network off: the error and "Try again" show, and retry works
+- [ ] Tab, Esc and focus ring work; focus returns to the version chip
+- [ ] The dot goes away after opening, the card does not come back
+- [ ] The notes list every change users will notice since the last release
+
+### 10.13 Do not
+
+- Bring back the wide two-pane layout with a version list on the left (removed 2026-12-30: too big, too much text at once).
+- Open the box by itself, or block the page with it.
+- Put each version in its own bordered card, or add a coloured tag to every line.
