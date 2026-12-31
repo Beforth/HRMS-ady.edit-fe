@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader } from '@/components/ui/app-shell'
 import { Alert } from '@/components/ui/alert'
@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
+import { NAME_FIELDS, tidyName } from '@/lib/format'
 
 interface Choice { value: string; label: string }
 interface Options {
@@ -52,6 +53,28 @@ function missing(v: V): { identity: string[]; details: string[] } {
   const pol = POLICY.filter(([k]) => !g('policy_' + k)).map(([, l]) => l)
   if (pol.length) details.push(`Policy details (${pol.join(', ')})`)
   return { identity, details }
+}
+
+// Outside the page component on purpose: made inside it, every keystroke would build a new input and drop the focus.
+const FormCtx = createContext<{ g: (k: string) => string; set: (k: string, val: string) => void }>({ g: () => '', set: () => {} })
+function Pick({ k, label, options, required }: { k: string; label: string; options: Choice[]; required?: boolean }) {
+  const { g, set } = useContext(FormCtx)
+  return (
+    <Field label={label} htmlFor={k} required={required}>
+      <Select value={g(k) || NONE} onValueChange={(x) => set(k, x === NONE ? '' : x)}>
+        <SelectTrigger id={k}><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value={NONE}>—</SelectItem>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+      </Select>
+    </Field>
+  )
+}
+function Txt({ k, label, type = 'text', required, area }: { k: string; label: string; type?: string; required?: boolean; area?: boolean }) {
+  const { g, set } = useContext(FormCtx)
+  return (
+    <Field label={label} htmlFor={k} required={required}>
+      {area ? <Textarea id={k} rows={2} value={g(k)} onChange={(e) => set(k, e.target.value)} /> : <Input id={k} type={type} value={g(k)} onChange={(e) => set(k, e.target.value)} onBlur={NAME_FIELDS.includes(k) ? (e) => set(k, tidyName(e.target.value)) : undefined} />}
+    </Field>
+  )
 }
 
 export default function EmployeeForm() {
@@ -122,19 +145,6 @@ export default function EmployeeForm() {
     void send()
   }
 
-  const Pick = ({ k, label, options, required }: { k: string; label: string; options: Choice[]; required?: boolean }) => (
-    <Field label={label} htmlFor={k} required={required}>
-      <Select value={g(k) || NONE} onValueChange={(x) => set(k, x === NONE ? '' : x)}>
-        <SelectTrigger id={k}><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value={NONE}>—</SelectItem>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-      </Select>
-    </Field>
-  )
-  const Txt = ({ k, label, type = 'text', required, area }: { k: string; label: string; type?: string; required?: boolean; area?: boolean }) => (
-    <Field label={label} htmlFor={k} required={required}>
-      {area ? <Textarea id={k} rows={2} value={g(k)} onChange={(e) => set(k, e.target.value)} /> : <Input id={k} type={type} value={g(k)} onChange={(e) => set(k, e.target.value)} />}
-    </Field>
-  )
   const grid = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
   const deptOptions = useMemo(() => (opts?.departments ?? []).map((d) => ({ value: String(d.id), label: `${'— '.repeat(d.depth)}${d.name}` })), [opts])
   const managers = (opts?.manager_names ?? []).map((n) => ({ value: n, label: n }))
@@ -144,7 +154,7 @@ export default function EmployeeForm() {
   if (!opts || (editing && !existing)) return <div className="grid gap-3"><Skeleton className="h-10 w-64" /><Skeleton className="h-96 w-full" /></div>
 
   return (
-    <>
+    <FormCtx.Provider value={{ g, set }}>
       <PageHeader title={editing ? `Edit ${existing?.full_name}` : 'Add Employee'} description={editing ? 'Change anything and save.' : 'A login account is made automatically. Leave the password empty to generate one.'}
         actions={<Button asChild variant="outline" size="sm"><Link to="/employees">Back to employees</Link></Button>} />
       {error && <Alert variant="danger" title={error} className="mb-3" />}
@@ -263,6 +273,6 @@ export default function EmployeeForm() {
           <DialogFooter><Button variant="outline" onClick={() => setDocDel(null)}>Cancel</Button><Button variant="destructive" onClick={() => void removeDoc()}>Delete</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </FormCtx.Provider>
   )
 }

@@ -10,6 +10,7 @@ import { Field } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api, ApiError } from '@/lib/api'
+import { NAME_FIELDS, tidyName } from '@/lib/format'
 import { PublicShell, type Company } from './PublicShell'
 
 type V = Record<string, string>
@@ -73,7 +74,7 @@ export default function Onboarding() {
   const txt = (k: string, label: string, o: { type?: string; required?: boolean; placeholder?: string; area?: boolean } = {}) => (
     <Field label={label} required={o.required} htmlFor={`ob-${k}`}>
       {o.area ? <Textarea id={`ob-${k}`} rows={3} value={v[k] ?? ''} onChange={(e) => set(k, e.target.value)} />
-        : <Input id={`ob-${k}`} type={o.type ?? 'text'} placeholder={o.placeholder} value={v[k] ?? ''} onChange={(e) => set(k, e.target.value)} />}
+        : <Input id={`ob-${k}`} type={o.type ?? 'text'} placeholder={o.placeholder} value={v[k] ?? ''} onChange={(e) => set(k, e.target.value)} onBlur={NAME_FIELDS.includes(k) ? (e) => set(k, tidyName(e.target.value)) : undefined} />}
     </Field>)
   const pick = (k: string, label: string, opts: [string, string][]) => (
     <Field label={label} htmlFor={`ob-${k}`}>

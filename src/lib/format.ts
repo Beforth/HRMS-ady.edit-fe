@@ -9,3 +9,8 @@ export const fmtTime = (iso?: string | null) =>
 
 export const fmtDayTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''
+
+/** First / middle / last name: first letter capital, the rest small (AdiTya -> Aditya, D'SOUZA -> D'Souza).
+ *  Same rule as tidy_name() in employees/models.py, which runs again on save. */
+export const NAME_FIELDS = ['first_name', 'middle_name', 'last_name']
+export const tidyName = (s: string) => s.trim().split(/\s+/).join(' ').replace(/\p{L}+/gu, (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase())
