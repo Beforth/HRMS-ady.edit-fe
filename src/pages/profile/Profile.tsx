@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { CameraIcon, KeyIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
+import { tidyName } from '@/lib/format'
 import { useAuth } from '@/auth/AuthProvider'
 
 interface Profile {
@@ -97,8 +98,8 @@ function Details({ p, onSaved }: { p: Profile; onSaved: (p: Profile) => void }) 
       </div>
       {file && <p className="text-xs text-muted-foreground">New picture chosen: {file.name}. Press Save to use it.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="First name" required htmlFor="pf-first"><Input id="pf-first" value={f.first_name} onChange={set('first_name')} /></Field>
-        <Field label="Last name" required htmlFor="pf-last"><Input id="pf-last" value={f.last_name} onChange={set('last_name')} /></Field>
+        <Field label="First name" required htmlFor="pf-first"><Input id="pf-first" value={f.first_name} onChange={set('first_name')} onBlur={(e) => setF({ ...f, first_name: tidyName(e.target.value) })} /></Field>
+        <Field label="Last name" required htmlFor="pf-last"><Input id="pf-last" value={f.last_name} onChange={set('last_name')} onBlur={(e) => setF({ ...f, last_name: tidyName(e.target.value) })} /></Field>
         <Field label="Email" required htmlFor="pf-email"><Input id="pf-email" type="email" value={f.email} onChange={set('email')} /></Field>
         <Field label="Phone" htmlFor="pf-phone"><Input id="pf-phone" type="tel" maxLength={20} value={f.phone_number} onChange={set('phone_number')} /></Field>
         <Field label="Location" htmlFor="pf-loc"><Input id="pf-loc" maxLength={100} value={f.location} onChange={set('location')} /></Field>

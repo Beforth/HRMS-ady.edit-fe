@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/components/ui/toast'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
+import { NAME_FIELDS, tidyName } from '@/lib/format'
 
 const NONE = '__none__'
 const QUALS = [['degree', 'Degree'], ['diploma', 'Diploma'], ['certificate', 'Certificate'], ['other', 'Other']]
@@ -33,7 +34,8 @@ export default function ApplicantAdd() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { api<{ jobs: { id: number; title: string }[] }>('/api/app/recruitment/applicants/form/').then((r) => setJobs(r.jobs)).catch((e) => setError(e instanceof Error ? e.message : 'Could not load.')) }, [])
-  const bind = (k: string) => ({ id: `ap-${k}`, value: v[k] ?? '', onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value }) })
+  const bind = (k: string) => ({ id: `ap-${k}`, value: v[k] ?? '', onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value }),
+    onBlur: NAME_FIELDS.includes(k) ? (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: tidyName(e.target.value) }) : undefined })
   async function save() {
     if (!v.first_name?.trim() || !v.last_name?.trim() || !v.email?.trim()) return setError('First name, last name and email are required.')
     setBusy(true); setError('')

@@ -9,6 +9,7 @@ import { FileInput } from '@/components/shared'
 import { Field } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api, ApiError } from '@/lib/api'
+import { NAME_FIELDS, tidyName } from '@/lib/format'
 import { PublicShell, type Company } from './PublicShell'
 
 const BLANK = { first_name: '', middle_name: '', last_name: '', email: '', phone: '', address: '', current_company: '', current_position: '', total_experience: '', current_salary: '', expected_salary: '',
@@ -29,7 +30,8 @@ export default function JobApply() {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   useEffect(() => { api<{ company: Company; job: { title: string } }>(`/api/app/public/jobs/${slug}/`).then((r) => { setCompany(r.company); setJob(r.job) }).catch((e) => { if (e instanceof ApiError && e.status === 404) setGone(true) }) }, [slug])
-  const bind = (k: keyof F) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value }) })
+  const bind = (k: keyof F) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value }),
+    onBlur: NAME_FIELDS.includes(k) ? (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: tidyName(e.target.value) }) : undefined })
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!f.first_name.trim() || !f.last_name.trim() || !f.email.trim()) return setError('Please fill your first name, last name and email.')
