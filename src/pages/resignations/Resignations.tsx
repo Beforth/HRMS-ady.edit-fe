@@ -1,3 +1,4 @@
+import { ApprovalStatus, type Waiting } from '@/components/shared/WaitingOn'
 import { AutoStat, OutcomeBadge } from '@/components/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -27,7 +28,7 @@ import { ResignationDialog, type Target } from './ResignationDialogs'
 export interface Actions { approve: boolean; reject: boolean; schedule_interview: boolean; handover: boolean }
 interface Row {
   id: number; employee: { id: number; name: string; designation: string; picture: string }; resignation_date: string; last_working_day: string
-  notice_period_days: number; status: string; status_display: string; actions: Actions
+  notice_period_days: number; status: string; status_display: string; waiting_on?: Waiting | null; approvals?: string[]; actions: Actions
 }
 interface List {
   rows: Row[]; page: { number: number; num_pages: number; total: number; per_page: number; per_page_choices: number[] }
@@ -147,7 +148,7 @@ export default function Resignations() {
                         <TableCell className="whitespace-nowrap">{fmtDate(r.resignation_date)}</TableCell>
                         <TableCell className="whitespace-nowrap">{fmtDate(r.last_working_day) || '—'}</TableCell>
                         <TableCell className="whitespace-nowrap">{r.notice_period_days} days</TableCell>
-                        <TableCell><OutcomeBadge value={r.status} variant={statusTone(r.status)} label={r.status_display} /></TableCell>
+                        <TableCell><ApprovalStatus status={r.status} on={r.waiting_on} approvals={r.approvals}><OutcomeBadge value={r.status} variant={statusTone(r.status)} label={r.status_display} /></ApprovalStatus></TableCell>
                         <TableCell className="whitespace-nowrap text-right">
                           <Button size="xs" variant="ghost" asChild title="View" aria-label={`View ${r.employee.name}`}><Link to={`/resignations/${r.id}`}><EyeIcon /></Link></Button>
                           {r.actions.approve && <Button size="xs" variant="ghost" title="Approve" aria-label={`Approve ${r.employee.name}`} onClick={() => setTarget({ id: r.id, name: r.employee.name, kind: 'approve' })}><CheckIcon /></Button>}

@@ -14,7 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/button'
 import { CheckIcon, ClipboardIcon, SearchIcon, EditIcon, TrashIcon, XIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
-import { fmtDate } from '@/lib/format'
+import { ApprovalStatus } from '@/components/shared/WaitingOn'
+import { fmtClock, fmtDate } from '@/lib/format'
 import { DsrActionDialog, DsrDetailDialog, DsrEditDialog, type DsrAction } from './DsrDialogs'
 import DsrPending from './DsrPending'
 import { DsrTabs } from './DsrTabs'
@@ -170,11 +171,11 @@ function DsrList({ onTab }: { onTab: (key: string) => void }) {
                       {all && <TableCell><div className="font-medium">{r.employee.name}</div><div className="text-xs text-muted-foreground">{r.employee.emp_id || 'Staff'}</div></TableCell>}
                       <TableCell><Task r={r} /></TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {r.start_time && r.end_time && <div className="text-xs font-semibold">{r.start_time} - {r.end_time}</div>}
+                        {r.start_time && r.end_time && <div className="text-xs font-semibold">{fmtClock(r.start_time)} - {fmtClock(r.end_time)}</div>}
                         <div className={r.start_time ? 'text-[11px] text-muted-foreground' : ''}>{r.hours_text}</div>
                       </TableCell>
                       <TableCell className="whitespace-nowrap" title={r.status.value === 'rejected' ? r.rejection_reason || 'Rejected' : r.status.label}>
-                        <OutcomeBadge value={r.status.value} variant={tone(r.status.value)} label={r.status.value === 'pending_approval' ? 'Pending' : r.status.label} />
+                        <ApprovalStatus status={r.status.value} on={r.waiting_on} approvals={r.approvals}><OutcomeBadge value={r.status.value} variant={tone(r.status.value)} label={r.status.value === 'pending_approval' ? 'Pending' : r.status.label} /></ApprovalStatus>
                       </TableCell>
                       <TableCell>{r.contact_person || dash}</TableCell>
                       <TableCell className="whitespace-nowrap">{r.contact_number || dash}</TableCell>

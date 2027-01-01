@@ -94,7 +94,7 @@ export default function LeaveReview({ id, panel = false, onDone }: { id: string 
                 <h2 className="text-lg font-semibold">{req.employee.name}</h2>
                 <p className="text-xs text-muted-foreground">{req.employee.email}</p>
               </div>
-              <StatusBadge row={req} showStage />
+              <StatusBadge row={req} />
             </div>
             <div className={panel ? 'grid grid-cols-2 gap-4' : 'grid gap-4 sm:grid-cols-2'}>
               <Item label="Leave Type">{req.leave_type.label} ({req.concept})</Item>
@@ -108,7 +108,7 @@ export default function LeaveReview({ id, panel = false, onDone }: { id: string 
             </div>
             {req.current_approver && (
               <p className="mt-4 rounded-lg bg-accent px-3 py-2 text-[13px] text-accent-foreground">
-                <span className="font-semibold">Current Pending Level:</span> Level {req.current_level} - {req.current_approver}
+                <span className="font-semibold">Current Pending Level:</span> Level {req.current_level} - {req.waiting_on?.names.join(' / ') || req.current_approver}
               </p>
             )}
           </Card>

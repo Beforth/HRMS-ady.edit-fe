@@ -14,14 +14,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { CheckIcon, ClipboardIcon, SearchIcon, XIcon } from '@/components/ui/icons'
 import { BulkDialog } from '@/components/bulk/BulkDialog'
 import { api } from '@/lib/api'
-import { fmtDate } from '@/lib/format'
+import { WaitingOn } from '@/components/shared/WaitingOn'
+import { fmtClock, fmtDate } from '@/lib/format'
 import { money } from './ExpenseTable'
 import { DsrActionDialog, type DsrAction } from './DsrDialogs'
 import { DsrTabs } from './DsrTabs'
 import type { DsrPending as Pending, PendingItem, PendingRow } from './types'
 
 const typeLabel = (t: string) => (t === 'outdoor' ? 'Outdoor' : 'Indoor')
-const time = (r: PendingItem) => (r.start_time && r.end_time ? `${r.start_time} - ${r.end_time} · ` : '')
+const time = (r: PendingItem) => (r.start_time && r.end_time ? `${fmtClock(r.start_time)} - ${fmtClock(r.end_time)} · ` : '')
 
 export default function DsrPending({ onTab }: { onTab: (key: string) => void }) {
   const [sp, setSp] = useSearchParams()
@@ -110,7 +111,7 @@ export default function DsrPending({ onTab }: { onTab: (key: string) => void }) 
               <TableHeader>
                 <TableRow>
                   {canBulk && <TableHead className="w-10"><Checkbox aria-label="Select all on this page" checked={allTicked} onCheckedChange={(c) => setPicked(c ? new Set([...picked, ...pageIds]) : new Set([...picked].filter((i) => !pageIds.includes(i))))} /></TableHead>}
-                  <TableHead>Date</TableHead><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Details</TableHead><TableHead>Level</TableHead>
+                  <TableHead>Date</TableHead><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Details</TableHead><TableHead>Waiting for</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -131,7 +132,7 @@ export default function DsrPending({ onTab }: { onTab: (key: string) => void }) 
                               {r.reports.map((x) => <li key={x.id}>{time(x)}{x.detail}</li>)}
                             </ul>
                           </TableCell>
-                          <TableCell>{r.levels.map((l) => `Level ${l}`).join(', ')}</TableCell>
+                          <TableCell>{[...new Map(r.reports.map((x) => [x.current_level, x.waiting_on])).values()].map((w) => w && <WaitingOn key={w.level} prefix="" on={w} />)}</TableCell>
                           <TableCell className="whitespace-nowrap text-right">
                             <Button size="xs" variant="ghost" title="Approve all" onClick={() => startBulk('approve', r.ids)}><CheckIcon /> Approve all</Button>
                             <Button size="xs" variant="ghost" title="Reject all" onClick={() => startBulk('reject', r.ids)}><XIcon /> Reject all</Button>
@@ -141,7 +142,7 @@ export default function DsrPending({ onTab }: { onTab: (key: string) => void }) 
                         <>
                           <TableCell><Badge variant="info">Expense</Badge></TableCell>
                           <TableCell>{r.detail}<div className="text-xs text-muted-foreground">₹ {money(r.amount)}</div></TableCell>
-                          <TableCell>Level {r.current_level}</TableCell>
+                          <TableCell><WaitingOn prefix="" on={r.waiting_on ?? { level: r.current_level, names: [] }} /></TableCell>
                           <TableCell className="whitespace-nowrap text-right">
                             <Button size="xs" variant="ghost" onClick={() => setOne({ kind: 'approve', id: r.id, name: r.employee.name, date: r.date, expense: true })}><CheckIcon /> Approve</Button>
                             <Button size="xs" variant="ghost" onClick={() => setOne({ kind: 'reject', id: r.id, name: r.employee.name, date: r.date, expense: true })}><XIcon /> Reject</Button>
@@ -151,7 +152,7 @@ export default function DsrPending({ onTab }: { onTab: (key: string) => void }) 
                         <>
                           <TableCell><Badge>{typeLabel(r.dsr_type)}</Badge></TableCell>
                           <TableCell>{time(r)}{r.detail}<div className="text-xs text-muted-foreground">{r.hours_text}</div></TableCell>
-                          <TableCell>Level {r.current_level}</TableCell>
+                          <TableCell><WaitingOn prefix="" on={r.waiting_on ?? { level: r.current_level, names: [] }} /></TableCell>
                           <TableCell className="whitespace-nowrap text-right">
                             <Button size="xs" variant="ghost" onClick={() => setOne({ kind: 'approve', id: r.id, name: r.employee.name, date: r.date })}><CheckIcon /> Approve</Button>
                             <Button size="xs" variant="ghost" onClick={() => setOne({ kind: 'reject', id: r.id, name: r.employee.name, date: r.date })}><XIcon /> Reject</Button>

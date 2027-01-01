@@ -96,7 +96,7 @@ export default function CheckInOut() {
   const [tOut, setTOut] = useState('')
   const [q, setQ] = useState('')
   const now = useNow()
-  const clock = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const clock = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })
 
   const load = useCallback(() => { api<State>('/api/app/attendance/check-in-out/').then((r) => { setS(r); setError('') }).catch((e) => setError(e instanceof Error ? e.message : 'Could not load.')) }, [])
   useEffect(load, [load])

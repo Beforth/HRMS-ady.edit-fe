@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PrinterIcon, SearchIcon } from '@/components/ui/icons'
 import { PrintHead, usePager, type PrintInfo } from '@/components/shared'
 import { api } from '@/lib/api'
+import { fmtClock } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { DetailSheet } from './ReportPage'
 import { ReportRail } from './ReportRail'
@@ -101,7 +102,7 @@ export default function AttendanceRegister() {
           {d && (
             <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.values(MARK).map((m) => <span key={m.tip}><span className={cn('mr-1', m.cls)}>{m.text}</span>{m.tip}</span>)}
-              <span><span className="mr-1 font-medium text-warning">09:42</span>late or half day</span>
+              <span><span className="mr-1 font-medium text-warning">9:42 AM</span>late or half day</span>
             </p>
           )}
           {error && <Alert variant="danger" title={error} className="mb-3" />}
@@ -141,7 +142,7 @@ export default function AttendanceRegister() {
                               <td className="sticky left-56 z-[1] w-[4.75rem] min-w-[4.75rem] whitespace-nowrap border-r bg-card px-2 py-1 text-muted-foreground">{label}</td>
                               {p.cells.map(([code, tin, tout, hrs], i) => {
                                 const m = MARK[code], punched = tin || tout
-                                const text = row === 0 ? (punched || !m ? tin : m.text) : row === 1 ? tout : hrs
+                                const text = row === 0 ? (punched || !m ? fmtClock(tin) : m.text) : row === 1 ? fmtClock(tout) : hrs
                                 const warn = row === 0 && (code === 'L' || code === 'HD')
                                 return (
                                   <td key={i} title={row === 0 && m ? m.tip : undefined}

@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { fmtDate } from '@/lib/format'
+import { TimeCheck } from './TimeCheck'
 import type { DsrDetail, DsrRow } from './types'
 
 export type DsrAction = { kind: 'approve' | 'reject' | 'delete'; id: number; name: string; date: string; expense?: boolean }
@@ -70,7 +71,7 @@ export function DsrActionDialog({ action, onClose }: { action: DsrAction; onClos
 /** Edit the details of one of my own pending indoor DSRs (the classic edit form: task, hours, calling details). */
 export function DsrEditDialog({ row, onClose }: { row: DsrRow; onClose: (changed: boolean) => void }) {
   const [f, setF] = useState({
-    task_detail: row.task_detail || row.task, hours: String(row.hours || ''), contact_person: row.contact_person, contact_number: row.contact_number,
+    task_detail: row.task_detail || row.task, hours: String(row.hours || ''), start_time: row.start_time ?? '', end_time: row.end_time ?? '', contact_person: row.contact_person, contact_number: row.contact_number,
     mail_id: row.mail_id, call_for: row.call_for, remarks: row.remarks, next_follow_up: row.next_follow_up ?? '',
   })
   const [busy, setBusy] = useState(false)
@@ -79,6 +80,7 @@ export function DsrEditDialog({ row, onClose }: { row: DsrRow; onClose: (changed
 
   async function save() {
     if (!f.task_detail.trim()) return setError('Task detail cannot be empty.')
+    if (!f.start_time || !f.end_time) return setError('From time and To time are both required.')
     setBusy(true); setError('')
     try {
       const r = await api<{ message: string }>(`/api/app/dsr/${row.id}/edit/`, { method: 'POST', body: f })
@@ -99,7 +101,9 @@ export function DsrEditDialog({ row, onClose }: { row: DsrRow; onClose: (changed
         {error && <Alert variant="danger" title={error} />}
         <Field label="Task detail" htmlFor="e-task" required><Textarea id="e-task" rows={3} value={f.task_detail} onChange={on('task_detail')} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Hours" htmlFor="e-hours"><Input id="e-hours" type="number" step="0.1" min="0" value={f.hours} onChange={on('hours')} /></Field>
+          <Field label="From time" required htmlFor="e-st"><Input id="e-st" type="time" value={f.start_time} onChange={on('start_time')} /></Field>
+          <Field label="To time" required htmlFor="e-et"><Input id="e-et" type="time" value={f.end_time} onChange={on('end_time')} /></Field>
+          {f.start_time && f.end_time && <div className="sm:col-span-2"><TimeCheck start={f.start_time} end={f.end_time} /></div>}
           <Field label="Next follow-up" htmlFor="e-nf"><Input id="e-nf" type="date" value={f.next_follow_up} onChange={on('next_follow_up')} /></Field>
           <Field label="Contact person" htmlFor="e-cp"><Input id="e-cp" value={f.contact_person} onChange={on('contact_person')} /></Field>
           <Field label="Contact number" htmlFor="e-cn"><Input id="e-cn" value={f.contact_number} onChange={on('contact_number')} /></Field>
@@ -137,7 +141,7 @@ export function DsrDetailDialog({ id, onClose }: { id: number; onClose: () => vo
         {d && (
           <div className="grid gap-1.5">
             <p className="mb-1 font-medium">{d.task_detail}</p>
-            {line('Status', d.status_display + (d.status === 'pending_approval' && d.current_approver ? ` · waiting for ${d.current_approver} (level ${d.current_level})` : ''))}
+            {line('Status', d.status_display + (d.status === 'pending_approval' && d.waiting_on?.names.length ? ` · waiting for ${d.waiting_on.names.join(' / ')} (level ${d.current_level})` : ''))}
             {line('Hours', d.hours)}
             {line('Approved by', d.approved_by ? `${d.approved_by}${d.approved_at ? ` · ${d.approved_at}` : ''}` : null)}
             {line('Rejection reason', d.rejection_reason)}

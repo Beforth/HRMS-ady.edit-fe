@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { CheckIcon, TrashIcon, XIcon } from '@/components/ui/icons'
 import { fmtDate } from '@/lib/format'
 import type { ExpenseRow } from './types'
-import { OutcomeBadge } from '@/components/shared'
+import { OutcomeBadge, ApprovalStatus } from '@/components/shared'
 
 export const money = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const tone = (s: string) => (s === 'approved' ? 'success' : s === 'rejected' ? 'danger' : 'warning')
@@ -43,7 +43,7 @@ export function ExpenseTable({ rows, fields, showEmployee, onAct }: {
               {fields.map((f) => <TableCell key={f.key} className="whitespace-nowrap text-right tabular-nums">{r.amounts[f.key] ? money(r.amounts[f.key]) : <span className="text-muted-foreground">—</span>}</TableCell>)}
               <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">{money(r.total)}</TableCell>
               <TableCell className="whitespace-nowrap" title={r.status.value === 'rejected' ? r.rejection_reason || 'Rejected' : r.status.label}>
-                <OutcomeBadge value={r.status.value} variant={tone(r.status.value)} label={r.status.label} />
+                <ApprovalStatus status={r.status.value} on={r.waiting_on} approvals={r.approvals}><OutcomeBadge value={r.status.value} variant={tone(r.status.value)} label={r.status.label} /></ApprovalStatus>
               </TableCell>
               {actions && (
                 <TableCell className="whitespace-nowrap text-right">

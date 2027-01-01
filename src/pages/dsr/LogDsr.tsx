@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { PlusIcon, SearchIcon, TrashIcon } from '@/components/ui/icons'
 import { api } from '@/lib/api'
+import { fmtClock } from '@/lib/format'
+import { TimeCheck } from './TimeCheck'
 import type { LogForm } from './types'
 
 type Row = Record<string, string>
@@ -27,7 +29,7 @@ const emptyOutdoor = (today: string): Row => ({ visit_plan: 'Planned', departmen
 /** Same "required" fields as the classic form. The server checks again; this only saves a round trip. */
 const REQUIRED: Record<'indoor' | 'outdoor' | 'expense', [string, string][]> = {
   expense: [['expense_date', 'Date']],
-  indoor: [['department', 'Department'], ['task_type', 'Task Type'], ['title', 'Title'], ['start_time', 'Start Time'], ['end_time', 'End Time']],
+  indoor: [['department', 'Department'], ['task_type', 'Task Type'], ['title', 'Title'], ['start_time', 'From Time'], ['end_time', 'To Time']],
   outdoor: [['visit_plan', 'Visit Plan'], ['department', 'Department'], ['task_type', 'Task Type'], ['company_name', 'Company Name'], ['reason_for_visit', 'Reason for Visit']],
 }
 
@@ -67,10 +69,11 @@ function IndoorRow({ n, row, set, form }: { n: number; row: Row; set: (k: string
       <Txt id={id('title')} label="Title" required row={row} name="title" set={set} placeholder="e.g. Prepared quotation for ABC Pharma" />
       <Txt id={id('desc')} label="Description" area row={row} name="description" set={set} placeholder="What was done, key outcomes, notes…" />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Txt id={id('st')} label="Start Time" required type="time" row={row} name="start_time" set={set} />
-        <Txt id={id('et')} label="End Time" required type="time" row={row} name="end_time" set={set} />
+        <Txt id={id('st')} label="From Time" required type="time" row={row} name="start_time" set={set} />
+        <Txt id={id('et')} label="To Time" required type="time" row={row} name="end_time" set={set} />
         <Txt id={id('ot')} label="OT taken (minutes)" type="number" row={row} name="ot_minutes" set={set} placeholder="0" />
       </div>
+      <TimeCheck start={row.start_time} end={row.end_time} />
       <div className="grid gap-4 rounded-lg border border-dashed p-4">
         <div className="text-[13px] font-semibold">Calling details <span className="font-normal text-muted-foreground">(optional)</span></div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -258,7 +261,7 @@ export default function LogDsr() {
 
   return (
     <>
-      <PageHeader title="Log DSR" description={`Entries can be submitted between ${form.window.start} and ${form.window.end}.`} actions={history} />
+      <PageHeader title="Log DSR" description={`Entries can be submitted between ${fmtClock(form.window.start)} and ${fmtClock(form.window.end)}.`} actions={history} />
       {tabs.length > 1 && <div className="mb-3 overflow-x-auto"><Segmented value={kind} onValueChange={switchTo} options={tabs} /></div>}
       <Card className="p-5">
         {kind === 'assign' ? <Assign form={form} /> : (

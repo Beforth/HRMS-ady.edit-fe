@@ -7,8 +7,15 @@ export const fmtDay = (iso?: string | null) =>
 export const fmtTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : ''
 
+/** A plain clock time from the server: "17:33" -> "5:33 PM". */
+export const fmtClock = (hm?: string | null) => {
+  if (!hm) return ''
+  const [h, m] = hm.split(':')
+  return `${+h % 12 || 12}:${m} ${+h < 12 ? 'AM' : 'PM'}`
+}
+
 export const fmtDayTime = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''
+  iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).replace(/[ap]m$/, (x) => x.toUpperCase()) : ''
 
 /** First / middle / last name: first letter capital, the rest small (AdiTya -> Aditya, D'SOUZA -> D'Souza).
  *  Same rule as tidy_name() in employees/models.py, which runs again on save. */

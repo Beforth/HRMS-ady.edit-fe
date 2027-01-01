@@ -1,3 +1,4 @@
+import type { Waiting } from '@/components/shared'
 export interface Choice { value: string; label: string }
 
 export interface LeaveRow {
@@ -11,6 +12,8 @@ export interface LeaveRow {
   days: string
   status: Choice
   current_approver: string | null
+  waiting_on?: Waiting | null
+  approvals?: string[]
   actionable: boolean
   approved_stage_count: number
   /** who approved the latest level; missing on older backends */

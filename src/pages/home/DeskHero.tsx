@@ -9,7 +9,7 @@ const hours = (from: string, to: string | null) => {
   const m = Math.max(0, Math.floor(((to ? new Date(to) : new Date()).getTime() - new Date(from).getTime()) / 60000))
   return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`
 }
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 
 /** The paper-notes-on-a-desk card from the classic dashboards (calendar, mug, greeting, "waiting for you", "my day", quote). */
 export default function DeskHero({ name, approvals, approvalsTo, aside, buttons, checkin, quote, birthday }: {

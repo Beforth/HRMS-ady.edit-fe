@@ -77,14 +77,13 @@ const COLUMNS: Record<string, Col[]> = {
     { head: 'Dates', cell: (r) => <>{fmtDate(r.from_date)} to {fmtDate(r.to_date)}</> },
     { head: 'Duration', cell: (r) => <>{r.days} days ({r.applied_for.label})</> },
     { head: 'Status', cell: (r) => <StatusBadge row={r} /> },
-    { head: 'Current Approver', cell: (r) => r.current_approver ?? 'None' },
   ],
   'pending-approvals': [
     { head: 'Employee', cell: (r) => <span className="font-medium">{r.employee.name}</span> },
     { head: 'Leave Type', cell: (r) => r.leave_type.label },
     { head: 'Dates', cell: (r) => <>{fmtDate(r.from_date)} to {fmtDate(r.to_date)}</> },
     { head: 'Duration', cell: (r) => <>{r.days} days</> },
-    { head: 'Status', cell: (r) => <StatusBadge row={r} showStage /> },
+    { head: 'Status', cell: (r) => <StatusBadge row={r} /> },
   ],
   'approved-history': [
     { head: 'Employee', cell: person },
@@ -98,7 +97,7 @@ const COLUMNS: Record<string, Col[]> = {
     { head: 'Employee', cell: person },
     { head: 'Leave Type', cell: type },
     { head: 'Dates & Duration', cell: dates },
-    { head: 'Status', cell: (r) => <StatusBadge row={r} showStage /> },
+    { head: 'Status', cell: (r) => <StatusBadge row={r} /> },
     { head: 'Actioned Date & Time', cell: (r) => when(r.actioned_at) },
     { head: 'Stage / Comments', cell: stage },
   ],
@@ -108,7 +107,6 @@ const COLUMNS: Record<string, Col[]> = {
     { head: 'Dates', cell: (r) => <>{fmtDate(r.from_date)} to {fmtDate(r.to_date)}</> },
     { head: 'Duration', cell: (r) => <>{r.days} days</> },
     { head: 'Status', cell: (r) => <StatusBadge row={r} /> },
-    { head: 'Approver', cell: (r) => r.current_approver ?? 'None' },
   ],
 }
 const EMPTY: Record<string, string> = {

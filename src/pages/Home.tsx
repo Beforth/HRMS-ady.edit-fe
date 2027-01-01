@@ -36,7 +36,7 @@ interface Dash {
   } | null
 }
 
-const dueText = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+const dueText = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[ap]m$/, (x) => x.toUpperCase())
 const dayMonth = (iso: string) => new Date(iso + 'T00:00:00').toLocaleString('en-GB', { day: 'numeric', month: 'short' })
 const tone = (s: string) => (s === 'approved' ? 'success' : s === 'rejected' ? 'danger' : s === 'cancelled' ? 'default' : 'warning') as 'success' | 'danger' | 'default' | 'warning'
 const daysAway = (iso: string, today: string) => Math.round((new Date(iso + 'T00:00:00').getTime() - new Date(today + 'T00:00:00').getTime()) / 86400000)

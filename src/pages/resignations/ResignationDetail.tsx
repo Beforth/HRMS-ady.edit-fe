@@ -1,3 +1,4 @@
+import { ApprovalStatus, type Waiting } from '@/components/shared/WaitingOn'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PageHeader } from '@/components/ui/app-shell'
@@ -13,7 +14,7 @@ import { OutcomeBadge } from '@/components/shared'
 
 interface Detail {
   id: number; employee: { id: number; name: string; designation: string; department: string; email: string; picture: string }
-  status: string; status_display: string; resignation_date: string; last_working_day: string; notice_period_days: number; days_remaining: number; reason: string
+  waiting_on?: Waiting | null; approvals?: string[]; status: string; status_display: string; resignation_date: string; last_working_day: string; notice_period_days: number; days_remaining: number; reason: string
   approver: string; approval_date: string; approval_notes: string; created_at: string
   exit_interview: { date: string; conducted: boolean; notes: string }
   handover: { completed: boolean; to: string; notes: string; date: string }
@@ -44,7 +45,7 @@ export default function ResignationDetail() {
           <div className="grid gap-4 xl:col-span-2">
             <Card className="grid gap-2 p-5">
               <h2 className="mb-1 text-sm font-semibold">Resignation</h2>
-              <Line label="Status"><OutcomeBadge value={d.status} variant={statusTone(d.status)} label={d.status_display} /></Line>
+              <Line label="Status"><ApprovalStatus status={d.status} on={d.waiting_on} approvals={d.approvals}><OutcomeBadge value={d.status} variant={statusTone(d.status)} label={d.status_display} /></ApprovalStatus></Line>
               <Line label="Resigned on">{fmtDate(d.resignation_date)}</Line>
               <Line label="Last working day">{fmtDate(d.last_working_day)}</Line>
               <Line label="Notice period">{d.notice_period_days} days{d.status === 'approved' || d.status === 'pending' ? ` · ${d.days_remaining} days left` : ''}</Line>

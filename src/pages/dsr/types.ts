@@ -1,3 +1,4 @@
+import type { Waiting } from '@/components/shared'
 export interface Choice { value: string; label: string }
 
 export interface DsrRow {
@@ -22,6 +23,8 @@ export interface DsrRow {
   remarks: string
   next_follow_up: string | null
   status: Choice
+  waiting_on?: Waiting | null
+  approvals?: string[]
   rejection_reason: string
   task_detail: string
   hours: number
@@ -41,6 +44,8 @@ export interface ExpenseRow {
   total: number
   status: Choice
   current_level: number
+  waiting_on?: Waiting | null
+  approvals?: string[]
   rejection_reason: string
   can_approve: boolean
   can_delete: boolean
@@ -64,6 +69,8 @@ export interface PendingItem {
   employee: { id: number; name: string; emp_id: string }
   detail: string
   current_level: number
+  waiting_on?: Waiting | null
+  approvals?: string[]
   start_time: string | null
   end_time: string | null
   hours: number
@@ -71,7 +78,7 @@ export interface PendingItem {
 }
 export type PendingRow =
   | ({ kind: 'dsr' } & PendingItem)
-  | { kind: 'expense'; id: number; date: string; employee: PendingItem['employee']; detail: string; amount: number; current_level: number }
+  | { kind: 'expense'; id: number; date: string; employee: PendingItem['employee']; detail: string; amount: number; current_level: number; waiting_on?: Waiting | null }
   | { kind: 'group'; ids: number[]; count: number; date: string; employee: PendingItem['employee']; reports: PendingItem[]; types: string[]; levels: number[]; total_hours_text: string }
 
 export interface DsrPending {
@@ -100,6 +107,8 @@ export interface LogForm {
 export interface DsrDetail {
   id: number; dsr_type: string; dsr_type_display: string; employee_name: string; emp_id: string; department: string
   designation: string; date: string; task_detail: string; hours: string; status: string; status_display: string
+  waiting_on?: Waiting | null
+  approvals?: string[]
   current_level: number; current_approver: string | null; approved_by: string | null; approved_at: string | null
   rejection_reason: string | null; has_calling_details: boolean
   contact_person: string | null; contact_number: string | null; mail_id: string | null; call_for: string | null
